@@ -1,0 +1,37 @@
+import java.time.*;
+import br.edu.ifpa.saudecerta.agenda.dominio.*;
+import br.edu.ifpa.saudecerta.prontuario.dominio.*;
+import br.edu.ifpa.saudecerta.compartilhado.erro.*;
+public class Validacao {
+ static int n;
+ static void ok(boolean x) { if (!x) throw new AssertionError("Falhou verificacao " + (n+1)); n++; }
+ static void recusa(Class<? extends Throwable> tipo, Runnable r) { try {r.run();} catch(Throwable e) {ok(tipo.isInstance(e)); return;} throw new AssertionError("Esperada recusa " + (n+1)); }
+ static final LocalDateTime AGORA=LocalDateTime.of(2026,11,16,8,0), ANTIGO=AGORA.plusDays(2), NOVO=ANTIGO.plusHours(2);
+ static Consulta c(StatusConsulta s){return Consulta.reconstituir(1L,2L,3L,ANTIGO,30,s,"obs",null);}
+ public static void main(String[] args) {
+  for(var s : new StatusConsulta[]{StatusConsulta.AGENDADA,StatusConsulta.CONFIRMADA}) {
+   var c=c(s); c.remarcar(NOVO,AGORA); ok(c.getId()==1L && c.getInicio().equals(NOVO) && c.getStatus()==StatusConsulta.AGENDADA && c.getObservacao().equals("obs"));
+  }
+  for(var s : new StatusConsulta[]{StatusConsulta.CANCELADA,StatusConsulta.EM_ATENDIMENTO,StatusConsulta.REALIZADA}) recusa(RegraDeNegocioException.class,()->c(s).remarcar(NOVO,AGORA));
+  var c=c(StatusConsulta.AGENDADA);
+  for(var d : new LocalDateTime[]{null,AGORA,AGORA.minusHours(1),ANTIGO,NOVO.plusMinutes(15),NOVO.withHour(6),NOVO.withHour(19),AGORA.plusDays(6).withHour(10),NOVO.plusSeconds(1)}) {recusa(RegraDeNegocioException.class,()->c.remarcar(d,AGORA)); ok(c.getInicio().equals(ANTIGO));}
+  c.remarcar(NOVO,ANTIGO.minusHours(1)); ok(c.getInicio().equals(NOVO));
+  ok(!c.conflitaNaAgendaCom(Consulta.reconstituir(1L,2L,3L,NOVO,30,StatusConsulta.AGENDADA,null,null)));
+  ok(c.conflitaNaAgendaCom(Consulta.agendar(8L,3L,NOVO,null,AGORA)));
+  ok(c.conflitaNaAgendaCom(Consulta.agendar(2L,8L,NOVO,null,AGORA)));
+  ok(!c.conflitaNaAgendaCom(Consulta.agendar(8L,8L,NOVO,null,AGORA)));
+  ok(!c.conflitaNaAgendaCom(Consulta.agendar(8L,3L,NOVO.plusMinutes(30),null,AGORA)));
+  var cancelada=Consulta.agendar(8L,3L,NOVO,null,AGORA);cancelada.cancelar("teste");ok(!c.conflitaNaAgendaCom(cancelada));
+  var p=new Prescricao(1L); var item=new Prescricao.Item("Amoxicilina 500 mg","dose","posologia");p.adicionar(item,null);ok(p.getItens().equals(java.util.List.of(item)));
+  recusa(RegraDeNegocioException.class,()->p.adicionar(new Prescricao.Item(" ","dose","posologia"),null));
+  recusa(RegraDeNegocioException.class,()->p.adicionar(new Prescricao.Item("Outro",null,"posologia"),null));
+  recusa(RegraDeNegocioException.class,()->p.adicionar(new Prescricao.Item("Outro","dose",""),null));
+  recusa(RegraDeNegocioException.class,()->p.adicionar(new Prescricao.Item("amoxicilina 500 MG","dose","posologia"),null));
+  recusa(RegraDeNegocioException.class,()->p.adicionar(new Prescricao.Item("Dipirona 1 g","dose","posologia"),"Alergia a dipirona"));
+  recusa(RegraDeNegocioException.class,()->new Prescricao(1L).validarParaEmissao());
+  p.emitir(AGORA);ok(p.getDataEmissao().equals(AGORA));recusa(RegraDeNegocioException.class,()->p.adicionar(new Prescricao.Item("Outro","dose","posologia"),null));
+  var a=Atendimento.iniciar(1L,2L,3L,AGORA);a.exigirPodePrescrever(3L);ok(true);
+  recusa(AcessoNegadoException.class,()->a.exigirPodePrescrever(4L));a.registrar("a","b","c");a.finalizar(AGORA.plusMinutes(30));recusa(RegraDeNegocioException.class,()->a.exigirPodePrescrever(3L));
+  System.out.println("Java puro: " + n + " verificações aprovadas (remarcação, conflito, prescrição, autorização e estado do atendimento). Não é execução JUnit.");
+ }
+}

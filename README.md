@@ -1,46 +1,81 @@
-# SaúdeCerta — Sistema de Gestão de Clínica
+# SaúdeCerta
 
-Estudo de caso da disciplina **TEADS0347 – Desenvolvimento de Aplicações Multicamadas** (IFPA · Tecnologia em Análise e Desenvolvimento de Sistemas · Turma NOITE C795NL · 2026.2). Docente: Márcio Goes do Nascimento.
+Sistema de gestão de clínica usado como estudo de caso da disciplina **Desenvolvimento de Aplicações Multicamadas** (IFPA, 2026.2, turma da noite).
 
-O SaúdeCerta é um sistema web multicamadas (Java, Spring Boot, React, PostgreSQL) que digitaliza o atendimento de uma clínica: cadastros, agenda de consultas, prontuário eletrônico, prescrições, exames, relatórios, controle de acesso por perfil e auditoria.
+É uma aplicação completa e pequena: API REST em Java/Spring Boot, banco relacional e interface web. Ela funciona, mas está **incompleta de propósito**: as missões E3-1 (remarcação) e E3-2 (prescrição) estão implementadas nesta versão; as demais permanecem pendentes.
+
+> Todas as pessoas, CPFs e registros clínicos dos dados de demonstração são fictícios. O projeto é material de aula e não deve ser usado com dados reais.
 
 ## Equipe
 
-| Integrante | Usuário no GitHub |
+| Integrante | GitHub |
 |---|---|
-| [CAUE DE SOUZA TEIXEIRA] | [@CaueSTeixeira] |
-| [JUAN PABLO MESCOUTO DA SILVA] | [@JuanSilva078] |
-| [HERLEI CAUÃ PIMENTEL DA SILVA] | [@hcps01] |
-| [LEONEI MACIEL CARDOSO JÚNIOR] | [@leoneimaciel] |
+| Caue de Souza Teixeira | @CaueSTeixeira |
+| Juan Pablo Mescouto da Silva | @JuanSilva078 |
+| Herlei Cauã Pimentel da Silva | @hcps01 |
+| Leonei Maciel Cardoso Júnior | @leoneimaciel |
 
-## Entregas
+## Por onde começar
 
-| Entrega | Conteúdo | Onde está | Status |
-|---|---|---|---|
-| E1 | Visão e requisitos | [`docs/visao.md`](docs/visao.md), [`docs/requisitos.md`](docs/requisitos.md) | Concluída |
-| E2 | Projeto arquitetural (C4, camadas, domínio, ADRs, rastreabilidade) | [`docs/arquitetura.md`](docs/arquitetura.md), [`docs/adr/`](docs/adr/), [`docs/rastreabilidade.md`](docs/rastreabilidade.md) | Concluída |
-| E3 | Protótipo em Spring Boot | `src/` | Pendente |
-| Projeto Final | Serviço extraído, auditoria assíncrona, defesa | `src/`, `docs/` | Pendente |
+1. **[ROTEIRO.md](ROTEIRO.md)** — como rodar no seu computador e o que explorar, passo a passo.
+2. **[docs/arquitetura.md](docs/arquitetura.md)** — o mapa do sistema (C4, camadas, módulos).
+3. **[MISSOES.md](MISSOES.md)** — enunciado original das missões.
+4. **[docs/e3/entrega-e3-1-e3-2.md](docs/e3/entrega-e3-1-e3-2.md)** — escopo, divergências com E1/E2 e validação desta contribuição.
 
-Os PDFs entregues estão em [`docs/E1_Visao_e_Requisitos.pdf`](docs/E1_Visao_e_Requisitos.pdf) e [`docs/E2_Projeto_Arquitetural.pdf`](docs/E2_Projeto_Arquitetural.pdf).
+## Entregas e documentação
 
-## Estrutura do repositório
+A E1 e a E2 já entregues são registros históricos no repositório do grupo (arquivos `docs/visao.md`, `docs/requisitos.md`, PDFs originais e diagramas de E2). A arquitetura, ADRs e matriz de rastreabilidade vigentes a partir da E3 são as versões únicas em `docs/`, baseadas no projeto do professor. Consulte a tag da E2 para a versão anterior desses documentos. Os diagramas vigentes estão em Mermaid em `docs/arquitetura.md`.
+
+E3-1 e E3-2: implementação realizada, validação Maven pendente. Demais missões E3 e PF: pendentes.
+
+## Rodar em uma linha
 
 ```
-├── README.md
-├── docs/
-│   ├── visao.md                  (E1)
-│   ├── requisitos.md             (E1)
-│   ├── arquitetura.md            (E2, C4, camadas, domínio, API)
-│   ├── diagramas/                (E2, imagens dos diagramas)
-│   ├── adr/                      (E2, decisões arquiteturais)
-│   ├── rastreabilidade.md        (E2)
-│   ├── E1_Visao_e_Requisitos.pdf
-│   └── E2_Projeto_Arquitetural.pdf
-├── src/                          (E3 e Projeto Final, Spring Boot)
-└── .gitignore
+mvn spring-boot:run
 ```
 
-## Como executar
+Depois abra <http://localhost:8080>. Requisitos: JDK 17 ou mais novo e Maven (ou uma IDE que já traga o Maven). Detalhes e solução de problemas no roteiro.
 
-A implementação começa na E3. Esta seção será preenchida com os pré-requisitos (Java 17+, Maven) e os comandos para subir o sistema localmente com H2.
+| Usuário | Perfil | O que enxerga |
+|---|---|---|
+| `recepcao` | Recepção | agenda, pacientes |
+| `ana`, `rafael` | Profissional de saúde | atendimentos do dia, prontuário |
+| `admin` | Administração | profissionais, auditoria (sem acesso ao prontuário) |
+| `joana` | Paciente | portal de consultas pendente (E3-4) |
+
+Senha de todos: `saude123`.
+
+## Tecnologias
+
+Java 17+, Spring Boot 3.5 (Web, Data JPA, Validation, Security com JWT, AOP), H2 em memória (PostgreSQL opcional), springdoc-openapi, JUnit 5, AssertJ e ArchUnit. A interface é HTML, CSS e JavaScript puros, servidos pela própria aplicação, sem etapa de build.
+
+## Onde está cada assunto da disciplina
+
+| Assunto | Onde olhar |
+|---|---|
+| Camadas (apresentação, aplicação, persistência) | módulo `cadastro`; Raio-X no rodapé da interface |
+| Arquitetura hexagonal (portas e adaptadores) | módulos `agenda` e `prontuario` |
+| Padrões: Repository, Service, DTO, Facade, injeção de dependência | `*Repository`, `*Service`, `*Resposta`/`*Info`, `*Fachada` |
+| API REST (recursos, verbos, códigos de status, Problem Details) | controllers, `TratadorDeErros`, `docs/api.http`, `/swagger-ui.html` |
+| Atributos de qualidade: segurança, auditabilidade, testabilidade | `SecurityConfig`, módulo `auditoria`, `src/test` |
+| Decisões e tradeoffs | `docs/adr/` |
+| Rastreabilidade requisito → decisão → componente → teste | `docs/rastreabilidade.md` |
+| Arquitetura verificada por teste | `ArquiteturaTest` (ArchUnit) |
+| Base para serviços e reutilização (Projeto Final) | pacotes `api` de cada módulo; missões PF |
+
+## Estrutura
+
+```
+src/main/java/br/edu/ifpa/saudecerta/
+  cadastro/      pacientes, profissionais, especialidades   (camadas)
+  agenda/        consultas                                  (hexagonal)
+  prontuario/    atendimentos, prescrições e histórico clínico           (hexagonal)
+  auditoria/     trilha de quem fez o quê
+  seguranca/     login, token JWT, perfis de acesso
+  painel/        resumo do dia (só leitura, compõe outros módulos)
+  compartilhado/ erros da API, relógio e Raio-X
+  demo/          dados de demonstração
+src/main/resources/static/   interface web
+src/test/java/               testes de domínio, de arquitetura e de integração
+docs/                        arquitetura, ADRs, rastreabilidade, requisições prontas
+```
