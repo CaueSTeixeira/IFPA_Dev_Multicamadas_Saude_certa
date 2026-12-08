@@ -1,6 +1,6 @@
 # ADR 0009 — Agregação de consultas no banco
 
-- **Situação:** proposta implementada; confirmação experimental pendente
+- **Situação:** aceita após validação experimental em H2
 - **Data:** 2026-12-08
 - **Autores:** equipe SaúdeCerta (preencher antes do commit)
 
@@ -12,7 +12,7 @@ RF17 (E3-3 do projeto-base): o ADMIN consulta totais por situação, profissiona
 2. Agrupar por profissional e situação com `GROUP BY` no banco da agenda; retornar contagens pela fachada e compor nomes e especialidades em lote via cadastro. Não cruza tabelas de módulos diferentes.
 
 ## Decisão
-Opção 2, provisoriamente, pelo menor número de registros transportados e pela ausência de identificadores de pacientes na projeção. O banco faz a primeira agregação; o domínio do painel consolida os três totalizadores. Nenhum SQL ou JPA no painel. A especialidade é a atual do profissional, pois o modelo original não armazena especialidade histórica na consulta. Profissionais inativos continuam incluídos quando têm consultas; se cadastro ausente, contam em "Sem especialidade".
+Opção 2, confirmada pelo experimento descrito abaixo, pelo menor número de registros transportados e pela ausência de identificadores de pacientes na projeção. O banco faz a primeira agregação; o domínio do painel consolida os três totalizadores. Nenhum SQL ou JPA no painel. A especialidade é a atual do profissional, pois o modelo original não armazena especialidade histórica na consulta. Profissionais inativos continuam incluídos quando têm consultas; se cadastro ausente, contam em "Sem especialidade".
 
 ## Custo e benefício
 | Critério | Agregar em Java | GROUP BY na agenda |
@@ -23,16 +23,30 @@ Opção 2, provisoriamente, pelo menor número de registros transportados e pela
 | Risco | Alocação, transferência e tempo maiores com base grande | Custo da agregação no banco; nomes/especialidades atuais |
 
 ## Consequências e medição
-O endpoint usa o intervalo semiaberto `[de 00:00, (ate+1) 00:00)` para incluir ambas as datas. A grade, RBAC e regras clínicas permanecem como na base. Não foi criada tabela de relatório. Não se alega ganho medido de desempenho.
+O endpoint usa o intervalo semiaberto `[de 00:00, (ate+1) 00:00)` para incluir ambas as datas. A grade, RBAC e regras clínicas permanecem como na base. Não foi criada tabela de relatório. 
 
-O enunciado pede medição antes de decidir. A escolha permanece provisória porque Maven e dependências não estavam disponíveis no ambiente de implementação. O teste comparativo `RelatorioRaioXTest` prepara 50 mil consultas sintéticas em H2 isolado, aquece as duas estratégias, mede sete rodadas alternadas com o Raio-X real e compara resultados; imprime medianas. Ele mede o caminho de consulta e agregação, não a latência HTTP completa. Execute:
+### Experimento com Raio-X — 08/12/2026
+O teste `RelatorioRaioXTest` foi executado com sucesso no GitHub Codespaces (Maven, banco H2 em memória). A massa de teste contém 50.000 consultas sintéticas, 20 profissionais e 10.000 identificadores de pacientes, distribuídas ao longo de 365 dias. Foram feitas três rodadas de aquecimento por estratégia e sete rodadas medidas, alternando a ordem de execução. Em cada rodada, o teste verifica a igualdade dos resultados, o total de 50.000 consultas e a presença dos passos do Raio-X.
 
-```powershell
-mvn '-Dtest=RelatorioRaioXTest' '-Dsaudecerta.benchmark=true' test
+```bash
+mvn -Dtest=RelatorioRaioXTest -Dsaudecerta.benchmark=true test
 ```
 
-| Dados | Java (mediana ms) | GROUP BY (mediana ms) | Conclusão |
-|---|---:|---:|---|
-| 50.000 consultas, 20 profissionais | Pendente | Pendente | Confirmar ou rever escolha após executar |
+| Rodada | Java (ms) | GROUP BY (ms) |
+|---:|---:|---:|
+| 1 | 148,97 | 10,18 |
+| 2 | 128,56 | 4,69 |
+| 3 | 139,03 | 3,75 |
+| 4 | 421,51 | 9,67 |
+| 5 | 176,07 | 7,17 |
+| 6 | 66,73 | 4,14 |
+| 7 | 145,21 | 2,89 |
+| **Mediana** | **145,21** | **4,69** |
 
-Verifique também a chamada HTTP no Raio-X da interface (roteiro, etapa 5). Não some tempos de chamadas aninhadas, pois já estão incluídos nos pais. Registre ambiente, resultados e conclusão nesta ADR, sem inventar números.
+Resultado do teste: `BUILD SUCCESS` (1 teste, 0 falhas, 0 erros, 0 ignorados). Tempo total do Maven: 19,868 s; esse valor não representa a latência das estratégias.
+
+### Conclusão
+A agregação no banco apresentou menor tempo em todas as sete rodadas. A razão entre as medianas foi 145,21 / 4,69 = 30,96, equivalente a uma redução de aproximadamente 96,77% no tempo mediano medido. Os resultados confirmam a escolha de `GROUP BY` para o cenário avaliado, sem mudança nas regras de negócio ou nas fronteiras entre módulos.
+
+### Limitações e acompanhamento
+A medição cobre o caminho de consulta e agregação, não a latência HTTP completa nem a composição de nomes e especialidades. Os resultados dependem do ambiente, da massa sintética e do H2; não representam uma garantia de desempenho em PostgreSQL ou produção. A configuração de CPU e memória do Codespace não foi registrada nos resultados fornecidos. A verificação HTTP pelo Raio-X da interface (roteiro, etapa 5) continua pendente de evidência. Não some tempos de chamadas aninhadas, pois já estão incluídos nos pais.
