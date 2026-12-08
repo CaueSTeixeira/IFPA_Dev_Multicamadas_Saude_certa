@@ -85,3 +85,16 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "itens": [{ "medicamento": "Medicamento fictício A", "dose": "Dose de teste", "posologia": "Posologia de teste" }] }
+
+
+### E3-3: entre como admin; ajuste datas ao período desejado (inclusive)
+GET {{base}}/api/relatorios/consultas?de=2026-11-01&ate=2026-12-08
+Authorization: Bearer {{token}}
+
+### E3-3: período invertido, esperado HTTP 422
+GET {{base}}/api/relatorios/consultas?de=2026-12-08&ate=2026-11-01
+Authorization: Bearer {{token}}
+
+### E3-3: maior que um ano, esperado HTTP 422
+GET {{base}}/api/relatorios/consultas?de=2025-01-01&ate=2026-01-02
+Authorization: Bearer {{token}}

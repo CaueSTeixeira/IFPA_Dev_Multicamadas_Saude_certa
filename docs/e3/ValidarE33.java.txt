@@ -1,0 +1,26 @@
+import java.time.LocalDate;
+import java.util.List;
+import br.edu.ifpa.saudecerta.painel.dominio.*;
+import br.edu.ifpa.saudecerta.painel.dominio.RelatorioConsultas.Parcela;
+import br.edu.ifpa.saudecerta.compartilhado.erro.RegraDeNegocioException;
+public class ValidarE33 {
+  static int n;
+  static void check(boolean b) { if (!b) throw new AssertionError("falha " + (n+1)); n++; }
+  static void recusa(Runnable r) { try { r.run(); throw new AssertionError("aceitou periodo invalido"); } catch (RegraDeNegocioException e) { n++; } }
+  public static void main(String[] args) {
+    var de=LocalDate.of(2024,2,29);
+    check(new PeriodoRelatorio(de,de).ate().equals(de));
+    check(new PeriodoRelatorio(de,de.plusYears(1)).ate().equals(LocalDate.of(2025,2,28)));
+    recusa(()->new PeriodoRelatorio(de,de.minusDays(1)));
+    recusa(()->new PeriodoRelatorio(de,de.plusYears(1).plusDays(1)));
+    recusa(()->new PeriodoRelatorio(null,de)); recusa(()->new PeriodoRelatorio(de,null));
+    recusa(()->new PeriodoRelatorio(LocalDate.of(0,1,1),LocalDate.of(0,1,2)));
+    var periodo=new PeriodoRelatorio(de,de);
+    var r=RelatorioConsultas.consolidar(periodo,List.of(new Parcela(1L,"Ana","Clínica","AGENDADA",2),new Parcela(1L,"Ana","Clínica","CONFIRMADA",1),new Parcela(2L,"Ana","Clínica","EM_ATENDIMENTO",3),new Parcela(3L,"Bia","Cardiologia","REALIZADA",4),new Parcela(3L,"Bia","Cardiologia","CANCELADA",5)));
+    check(r.total()==15); check(r.porSituacao().size()==5); check(r.porSituacao().get("AGENDADA")==2); check(r.porSituacao().get("CONFIRMADA")==1); check(r.porSituacao().get("EM_ATENDIMENTO")==3); check(r.porSituacao().get("REALIZADA")==4); check(r.porSituacao().get("CANCELADA")==5);
+    check(r.porProfissional().size()==3); check(r.porProfissional().get(0).total()==3); check(r.porProfissional().get(1).total()==3); check(r.porProfissional().get(2).total()==9);
+    check(r.porEspecialidade().size()==2); check(r.porEspecialidade().get(0).total()==9); check(r.porEspecialidade().get(1).total()==6);
+    var vazio=RelatorioConsultas.consolidar(periodo,List.of()); check(vazio.total()==0); check(vazio.porSituacao().size()==5); check(vazio.porSituacao().values().stream().allMatch(x->x==0)); check(vazio.porProfissional().isEmpty()); check(vazio.porEspecialidade().isEmpty());
+    System.out.println(n+" verificacoes E3-3 aprovadas");
+  }
+}

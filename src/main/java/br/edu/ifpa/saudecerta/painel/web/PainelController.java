@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.edu.ifpa.saudecerta.compartilhado.erro.MissaoPendenteException;
 import br.edu.ifpa.saudecerta.painel.aplicacao.PainelDoDia;
 import br.edu.ifpa.saudecerta.painel.aplicacao.PainelService;
+import br.edu.ifpa.saudecerta.painel.dominio.RelatorioConsultas;
 import br.edu.ifpa.saudecerta.seguranca.api.UsuarioAtual;
 
 @RestController
@@ -28,10 +29,10 @@ public class PainelController {
         return painel.hoje(UsuarioAtual.de(token));
     }
 
-    /** MISSAO E3-3. */
+    /** E3-3: acesso ADMIN garantido pelo SecurityConfig. */
     @GetMapping("/api/relatorios/consultas")
-    public Object relatorio(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
+    public RelatorioConsultas relatorio(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
         return painel.relatorioDeConsultas(de, ate);
     }
 

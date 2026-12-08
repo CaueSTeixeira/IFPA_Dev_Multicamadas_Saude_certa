@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.edu.ifpa.saudecerta.agenda.api.AgendaFachada;
 import br.edu.ifpa.saudecerta.agenda.api.ConsultaInfo;
+import br.edu.ifpa.saudecerta.agenda.api.ContagemConsulta;
 import br.edu.ifpa.saudecerta.agenda.dominio.Consulta;
 import br.edu.ifpa.saudecerta.auditoria.api.Auditoria;
 import br.edu.ifpa.saudecerta.auditoria.api.EventoDeAuditoria;
@@ -160,6 +161,12 @@ public class AgendaService implements AgendaFachada {
         Consulta consulta = obter(consultaId);
         consulta.concluir();
         consultas.salvar(consulta);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContagemConsulta> contarNoPeriodo(LocalDate de, LocalDate ate) {
+        return consultas.contarNoPeriodo(de, ate);
     }
 
     // ---- apoio ----

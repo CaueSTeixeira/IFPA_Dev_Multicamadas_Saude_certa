@@ -13,11 +13,6 @@ const MISSOES = {
     oQue: 'Emitir a prescrição de medicamentos vinculada ao atendimento, recusando itens incompletos, repetidos ou que batem com alergias do paciente.',
     onde: 'Comece pelo teste PrescricaoTest (remova @Disabled). Depois: porta, adaptador JPA, caso de uso e os endpoints /api/atendimentos/{id}/prescricoes.',
   },
-  'E3-3': {
-    titulo: 'Relatórios',
-    oQue: 'Consultas por período, por profissional e por especialidade, com totais por situação.',
-    onde: 'PainelService.relatorioDeConsultas e GET /api/relatorios/consultas?de=&ate= (responde 501). Esta tela é sua para desenhar.',
-  },
   'E3-4': {
     titulo: 'Portal do paciente',
     oQue: 'O paciente vê as próprias consultas (e somente as dele) e pode cancelar uma consulta futura.',

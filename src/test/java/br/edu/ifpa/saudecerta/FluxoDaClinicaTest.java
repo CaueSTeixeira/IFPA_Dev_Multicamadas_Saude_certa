@@ -123,13 +123,19 @@ class FluxoDaClinicaTest {
                 .andExpect(status().isConflict());
     }
 
-    @Test
-    @DisplayName("funcionalidades deixadas como missao respondem 501")
-    void missoesRespondem501() throws Exception {
-        mvc.perform(get("/api/relatorios/consultas").param("de", "2026-01-01").param("ate", "2026-01-31").header("Authorization", entrar("admin")))
-                .andExpect(status().isNotImplemented())
-                .andExpect(jsonPath("$.missao").value("E3-3"));
-    }
+        @Test
+        @DisplayName("administrador consulta relatorios com sucesso")
+        void administradorConsultaRelatorios() throws Exception {
+        mvc.perform(get("/api/relatorios/consultas")
+                .param("de", "2026-01-01")
+                .param("ate", "2026-01-31")
+                .header("Authorization", entrar("admin")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").isNumber())
+                .andExpect(jsonPath("$.porSituacao").exists())
+                .andExpect(jsonPath("$.porProfissional").isArray())
+                .andExpect(jsonPath("$.porEspecialidade").isArray());
+        }
 
     @Test
     void remarcacaoConflitosAuditoriaEHorarioLiberado() throws Exception {

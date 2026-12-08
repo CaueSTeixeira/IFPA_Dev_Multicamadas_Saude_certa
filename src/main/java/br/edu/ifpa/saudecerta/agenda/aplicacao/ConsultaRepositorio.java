@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import br.edu.ifpa.saudecerta.agenda.dominio.Consulta;
+import br.edu.ifpa.saudecerta.agenda.api.ContagemConsulta;
 
 /**
  * PORTA DE SAIDA. A aplicacao diz DO QUE precisa; quem decide COMO (JPA,
@@ -17,6 +18,9 @@ public interface ConsultaRepositorio {
     Optional<Consulta> buscarPorId(Long id);
 
     List<Consulta> doDia(LocalDate data);
+
+    /** Contagens no intervalo [de, ate], sem carregar consultas individuais. */
+    List<ContagemConsulta> contarNoPeriodo(LocalDate de, LocalDate ate);
 
     List<Consulta> doProfissionalNoDia(Long profissionalId, LocalDate data);
 
