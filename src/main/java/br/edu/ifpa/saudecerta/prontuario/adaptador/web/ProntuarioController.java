@@ -63,7 +63,9 @@ public class ProntuarioController {
         return prontuario.finalizar(id, UsuarioAtual.de(token));
     }
 
-    public record PedidoPrescricao(@NotEmpty(message = "Informe pelo menos um medicamento") List<@NotNull Prescricao.Item> itens) {}
+    public record PedidoPrescricao(
+        @NotEmpty(message = "Informe pelo menos um medicamento")
+        List<Prescricao.@NotNull Item> itens) {}
 
     @GetMapping("/api/atendimentos/{id}/prescricoes")
     public List<PrescricaoInfo> prescricoes(@PathVariable Long id, @AuthenticationPrincipal Jwt token) {
