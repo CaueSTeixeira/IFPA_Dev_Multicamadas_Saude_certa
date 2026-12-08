@@ -7,3 +7,10 @@ Validação local da versão revisada — prioridade ao projeto-base
 - Os cinco testes originais de PrescricaoTest foram mantidos e reativados; há um teste adicional de imutabilidade.
 - Maven não está instalado neste ambiente. A suíte JUnit/ArchUnit, a integração Spring/JPA/H2, Swagger e a interface no navegador não foram executadas nesta revisão. Execute mvn test e mvn spring-boot:run antes da entrega.
 - E3-5 (concorrência de agenda) permanece pendente conforme a divisão das missões.
+
+Incremento E3-3 (2026-12-08)
+- Compilação Java 17 do novo domínio e contratos públicos da agenda: aprovada.
+- Verificador direto de E3-3 (ValidarE33.java.txt): 26 verificações aprovadas (período, totais, cinco situações, homônimos, especialidades, vazio). Não substitui JUnit.
+- Sintaxe dos módulos JS: 13/13 aprovados.
+- MISSOES.md, ArquiteturaTest.java e SecurityConfig.java permanecem idênticos aos originais.
+- Maven indisponível; acesso a repo.maven.apache.org falhou por DNS. Não foram executados os testes de integração, a consulta JPQL em H2/PostgreSQL nem o benchmark Raio-X. Não há medição real nesta entrega. Execute mvn clean test, depois o experimento descrito na ADR 0009, antes do merge/defesa.

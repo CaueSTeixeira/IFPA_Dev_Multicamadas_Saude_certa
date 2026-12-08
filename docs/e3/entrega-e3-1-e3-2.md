@@ -1,10 +1,10 @@
-# SaúdeCerta — Entrega 3: E3-1 e E3-2
+# SaúdeCerta — Entrega 3: E3-1, E3-2 e E3-3
 
 IFPA · Desenvolvimento de Aplicações Multicamadas · Turma NOITE C795NL · 2026.2
 
 ## Escopo
 
-O projeto-base do professor e o [MISSOES.md](../../MISSOES.md) são a referência prioritária; E2 e E1 complementam apenas quando compatíveis. Esta contribuição implementa RF15 (remarcação) e RF16 (prescrições) da base. E3-3 a E3-6 e PF permanecem pendentes. Exames são opcionais na E3-2 e não foram incluídos.
+O projeto-base do professor e o [MISSOES.md](../../MISSOES.md) são a referência prioritária; E2 e E1 complementam apenas quando compatíveis. Esta contribuição implementa RF15 (remarcação), RF16 (prescrições) e RF17 (relatórios) da base. E3-4 a E3-6 e PF permanecem pendentes. Exames são opcionais na E3-2 e não foram incluídos.
 
 ## Critérios de aceite e evidências previstas
 
@@ -12,11 +12,13 @@ O projeto-base do professor e o [MISSOES.md](../../MISSOES.md) são a referênci
 |---|---|---|
 | E3-1 | Mesmo ID; AGENDADA ou CONFIRMADA; novo horário futuro na grade 30 min, 07h–19h, segunda a sábado; sem conflito de profissional ou paciente; volta a AGENDADA; auditoria antes/depois; horários livres na tela | `RemarcacaoTest`, `FluxoDaClinicaTest.remarcacaoConflitosAuditoriaEHorarioLiberado`, roteiro etapa 3 |
 | E3-2 | Itens completos, não duplicados; recusa de medicamento mencionado nos alertas (422); somente responsável em atendimento ABERTO; persistência JPA; auditoria de emissão e leitura; histórico | `PrescricaoTest` (cinco originais reativados e um adicional), `AtendimentoTest`, `FluxoDaClinicaTest.prescricaoPersistidaComAutorizacaoAlergiaHistoricoEAuditoria`, roteiro etapa 4 |
+| E3-3 | ADMIN consulta total geral e totais por situação, profissional e especialidade; datas inclusivas de até um ano de calendário; erros 400/422; fachada pública da agenda; sem dados de pacientes | `RelatorioConsultasTest`, `RelatorioConsultasIntegracaoTest`, roteiro etapa 5; comparação Raio-X pendente |
 
 ## Decisões e diferenças em relação à E2
 
 - Remarcação: sem antecedência mínima de 24 h, conforme o aceite de E3-1; os estados CONFIRMADA e EM_ATENDIMENTO são mantidos. A grade é fixa de 30 minutos, sem tipos de consulta ou disponibilidade individual nesta versão. Ver [ADR 0007](../adr/0007-remarcacao-identidade.md).
 - Prescrição: dentro de `prontuario`, não em módulo separado. A emissão é imutável e restrita ao responsável, complementando E1/E2 de forma compatível. Ver [ADR 0008](../adr/0008-prescricao-persistencia.md).
+- Relatórios: módulo `painel` da base (RF17), não módulo separado; agregação via agenda e nomes/especialidades via cadastro. Usa especialidade atual, ao contrário do modelo histórico projetado na E2. [ADR 0009](../adr/0009-relatorios-agregacao.md) registra a escolha provisória e o experimento Raio-X.
 - Segurança: mantida a [ADR 0004](../adr/0004-controle-de-acesso-rbac.md) original. Profissionais podem ler o prontuário; ADMIN, RECEPCAO e PACIENTE não têm esse acesso. Só o responsável emite. O acesso por vínculo/propriedade da E2 não foi aplicado. A leitura ampla é uma limitação de privacidade reconhecida pelo projeto-base; não usar com dados reais. As recusas de emissão por profissional não responsável ou regra de negócio são auditadas; não se afirma que todos os 403 do filtro de segurança sejam auditados.
 - HTML/CSS/JS, JWT, H2/PostgreSQL e auditoria síncrona permanecem como no projeto-base. A evolução para auditoria assíncrona é PF-2.
 - A remarcação detecta conflitos sequenciais. A garantia sob concorrência é E3-5. A emissão e finalização bloqueiam a mesma linha de atendimento; a auditoria tem transação independente (pode sobreviver a rollback posterior).
