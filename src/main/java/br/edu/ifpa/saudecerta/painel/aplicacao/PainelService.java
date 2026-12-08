@@ -3,13 +3,18 @@ package br.edu.ifpa.saudecerta.painel.aplicacao;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
 import br.edu.ifpa.saudecerta.agenda.api.AgendaFachada;
 import br.edu.ifpa.saudecerta.agenda.api.ConsultaInfo;
 import br.edu.ifpa.saudecerta.cadastro.api.CadastroFachada;
-import br.edu.ifpa.saudecerta.compartilhado.erro.MissaoPendenteException;
+import br.edu.ifpa.saudecerta.agenda.api.ContagemConsulta;
+import br.edu.ifpa.saudecerta.cadastro.api.ProfissionalResumo;
+import br.edu.ifpa.saudecerta.painel.dominio.PeriodoRelatorio;
+import br.edu.ifpa.saudecerta.painel.dominio.RelatorioConsultas;
 import br.edu.ifpa.saudecerta.seguranca.api.Perfil;
 import br.edu.ifpa.saudecerta.seguranca.api.UsuarioLogado;
 
@@ -41,9 +46,20 @@ public class PainelService {
                 cadastro.totalDePacientesAtivos(), cadastro.profissionaisAtivos().size(), consultas);
     }
 
-    /** MISSAO E3-3: relatorios de consultas por periodo, profissional e especialidade. */
-    public Object relatorioDeConsultas(LocalDate de, LocalDate ate) {
-        throw new MissaoPendenteException("E3-3", "Relatórios ainda não implementados. Veja a missão E3-3 em MISSOES.md.");
+    /** Relatorio administrativo: usa somente os contratos publicos dos modulos. */
+    public RelatorioConsultas relatorioDeConsultas(LocalDate de, LocalDate ate) {
+        PeriodoRelatorio periodo = new PeriodoRelatorio(de, ate);
+        List<ContagemConsulta> contagens = agenda.contarNoPeriodo(periodo.de(), periodo.ate());
+        Map<Long, ProfissionalResumo> profissionais = contagens.isEmpty() ? Map.of()
+                : cadastro.profissionais(contagens.stream().map(ContagemConsulta::profissionalId)
+                        .collect(Collectors.toSet()));
+        return RelatorioConsultas.consolidar(periodo, contagens.stream().map(c -> {
+            ProfissionalResumo p = profissionais.get(c.profissionalId());
+            return new RelatorioConsultas.Parcela(c.profissionalId(),
+                    p == null ? "(profissional removido)" : p.nome(),
+                    p == null || p.especialidade() == null ? "Sem especialidade" : p.especialidade(),
+                    c.status(), c.total());
+        }).toList());
     }
 
     private static int contar(List<ConsultaInfo> consultas, String status) {

@@ -10,6 +10,9 @@ public interface AgendaFachada {
 
     List<ConsultaInfo> consultasDoDia(LocalDate data, Long profissionalId);
 
+    /** Totais por profissional e situacao, incluindo as duas datas do periodo. */
+    List<ContagemConsulta> contarNoPeriodo(LocalDate de, LocalDate ate);
+
     /** CONFIRMADA -> EM_ATENDIMENTO. Chamado pelo prontuario ao abrir o atendimento. */
     void iniciarAtendimento(Long consultaId);
 
