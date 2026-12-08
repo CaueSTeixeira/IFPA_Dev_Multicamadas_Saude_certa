@@ -90,7 +90,7 @@ As setas de dependência apontam para dentro. `Consulta` não importa Spring nem
 
 A remarcação usa o mesmo agregado `Consulta` e o adaptador de persistência existente (ADR 0007). A prescrição fica em `prontuario/dominio/Prescricao`, com porta `PrescricaoRepositorio` e adaptador `PrescricaoRepositorioJpa` (ADR 0008). `ProntuarioService` orquestra emissão, leitura, histórico e auditoria; não há acesso direto à persistência de outros módulos.
 
-O painel de relatórios usa `AgendaFachada.contarNoPeriodo` e `CadastroFachada.profissionais`. A agenda agrega por profissional e situação com JPQL `GROUP BY`, através de sua porta de saída. O domínio do painel valida o período e consolida os totais por situação, profissional e especialidade. Não há tabela de relatórios nem acesso direto à persistência da agenda pelo painel (ADR 0009, medição pendente).
+O painel de relatórios usa `AgendaFachada.contarNoPeriodo` e `CadastroFachada.profissionais`. A agenda agrega por profissional e situação com JPQL `GROUP BY`, através de sua porta de saída. O domínio do painel valida o período e consolida os totais por situação, profissional e especialidade. Não há tabela de relatórios nem acesso direto à persistência da agenda pelo painel (ADR 0009, escolha confirmada por benchmark em H2).
 
 ## 5. Transversais
 
