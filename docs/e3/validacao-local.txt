@@ -1,0 +1,9 @@
+Validação local da versão revisada — prioridade ao projeto-base
+
+- Compilação Java puro: javac --release 17 -encoding UTF-8 (domínios agenda e prontuário, exceções de domínio e verificador). Aprovada.
+- Execução do verificador ValidacaoDominio.java.txt (copiado como Validacao.java): 42 verificações aprovadas, incluindo remarcação com menos de 24h, estados, horários, conflitos, prescrições e responsabilidade. Não equivale à execução de JUnit.
+- Sintaxe JavaScript: 12/12 módulos aprovados com node --input-type=module --check.
+- MISSOES.md, SecurityConfig.java e ArquiteturaTest.java: comparados byte a byte, idênticos ao projeto original.
+- Os cinco testes originais de PrescricaoTest foram mantidos e reativados; há um teste adicional de imutabilidade.
+- Maven não está instalado neste ambiente. A suíte JUnit/ArchUnit, a integração Spring/JPA/H2, Swagger e a interface no navegador não foram executadas nesta revisão. Execute mvn test e mvn spring-boot:run antes da entrega.
+- E3-5 (concorrência de agenda) permanece pendente conforme a divisão das missões.
