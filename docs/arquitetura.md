@@ -10,7 +10,7 @@ flowchart LR
     pro([Profissional de saúde]) --> sis
     adm([Administrador]) --> sis
     pac([Paciente]) -.->|portal: missão E3-4| sis
-    sis[[SaúdeCerta<br/>agenda, atendimento, prontuário e prescrições]]
+    sis[[SaúdeCerta<br/>agenda, atendimento, prontuário, prescrições e relatórios]]
 ```
 
 Não há sistemas externos nesta versão. Faturamento, laboratórios e telemedicina estão fora do escopo e são pontos de extensão.
@@ -86,9 +86,11 @@ flowchart LR
 
 As setas de dependência apontam para dentro. `Consulta` não importa Spring nem JPA, por isso seus testes rodam em milissegundos. O custo é o mapeamento `Consulta ⇄ ConsultaJpa`. A comparação entre os dois estilos está na ADR 0002.
 
-### Incrementos E3-1 e E3-2
+### Incrementos E3-1, E3-2 e E3-3
 
 A remarcação usa o mesmo agregado `Consulta` e o adaptador de persistência existente (ADR 0007). A prescrição fica em `prontuario/dominio/Prescricao`, com porta `PrescricaoRepositorio` e adaptador `PrescricaoRepositorioJpa` (ADR 0008). `ProntuarioService` orquestra emissão, leitura, histórico e auditoria; não há acesso direto à persistência de outros módulos.
+
+O painel de relatórios usa `AgendaFachada.contarNoPeriodo` e `CadastroFachada.profissionais`. A agenda agrega por profissional e situação com JPQL `GROUP BY`, através de sua porta de saída. O domínio do painel valida o período e consolida os totais por situação, profissional e especialidade. Não há tabela de relatórios nem acesso direto à persistência da agenda pelo painel (ADR 0009, medição pendente).
 
 ## 5. Transversais
 
