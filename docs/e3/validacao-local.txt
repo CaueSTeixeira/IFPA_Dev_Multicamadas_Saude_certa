@@ -1,11 +1,13 @@
-Validação local da versão revisada — prioridade ao projeto-base
+Histórico de validação — prioridade ao projeto-base
+
+Etapa inicial (antes do Codespaces; limitações históricas)
 
 - Compilação Java puro: javac --release 17 -encoding UTF-8 (domínios agenda e prontuário, exceções de domínio e verificador). Aprovada.
 - Execução do verificador ValidacaoDominio.java.txt (copiado como Validacao.java): 42 verificações aprovadas, incluindo remarcação com menos de 24h, estados, horários, conflitos, prescrições e responsabilidade. Não equivale à execução de JUnit.
 - Sintaxe JavaScript: 12/12 módulos aprovados com node --input-type=module --check.
 - MISSOES.md, SecurityConfig.java e ArquiteturaTest.java: comparados byte a byte, idênticos ao projeto original.
 - Os cinco testes originais de PrescricaoTest foram mantidos e reativados; há um teste adicional de imutabilidade.
-- Maven não está instalado neste ambiente. A suíte JUnit/ArchUnit, a integração Spring/JPA/H2, Swagger e a interface no navegador não foram executadas nesta revisão. Execute mvn test e mvn spring-boot:run antes da entrega.
+- Maven não está instalado neste ambiente. A suíte JUnit/ArchUnit, a integração Spring/JPA/H2, Swagger e a interface no navegador não foram executadas nesta revisão. A execução posterior está registrada abaixo.
 - E3-5 (concorrência de agenda) permanece pendente conforme a divisão das missões.
 
 Incremento E3-3 (2026-12-08)
@@ -13,4 +15,14 @@ Incremento E3-3 (2026-12-08)
 - Verificador direto de E3-3 (ValidarE33.java.txt): 26 verificações aprovadas (período, totais, cinco situações, homônimos, especialidades, vazio). Não substitui JUnit.
 - Sintaxe dos módulos JS: 13/13 aprovados.
 - MISSOES.md, ArquiteturaTest.java e SecurityConfig.java permanecem idênticos aos originais.
-- Maven indisponível; acesso a repo.maven.apache.org falhou por DNS. Não foram executados os testes de integração, a consulta JPQL em H2/PostgreSQL nem o benchmark Raio-X. Não há medição real nesta entrega. Execute mvn clean test, depois o experimento descrito na ADR 0009, antes do merge/defesa.
+- Maven indisponível; acesso a repo.maven.apache.org falhou por DNS. Não foram executados os testes de integração, a consulta JPQL em H2/PostgreSQL nem o benchmark Raio-X. A execução posterior está registrada abaixo.
+
+Validação em GitHub Codespaces (2026-12-08)
+- E3-1/E3-2: mvn clean test — 48 testes, 0 falhas, 0 erros, 0 ignorados; BUILD SUCCESS (captura do terminal).
+- E3-3: primeira suíte com 59 testes, 1 falha, 0 erros, 1 ignorado (benchmark opcional). Falha: expectativa antiga de HTTP 501 em FluxoDaClinicaTest para relatório já implementado.
+- Correções: posição da anotação @NotNull no tipo aninhado Prescricao.Item e atualização do teste de integração do relatório para HTTP 200.
+- Suíte final: mvn clean test — aprovação confirmada pelo integrante responsável após a correção. O resumo numérico da última execução não foi fornecido; não se atribui uma contagem exata a essa execução.
+- Benchmark: mvn -Dtest=RelatorioRaioXTest -Dsaudecerta.benchmark=true test — 1 teste, 0 falhas, 0 erros, 0 ignorados; BUILD SUCCESS; tempo total Maven 19,868 s (captura do terminal).
+- Benchmark H2 com 50.000 consultas sintéticas: medianas de 4,69 ms (GROUP BY) e 145,21 ms (Java), redução aproximada de 96,77% no cenário medido. Rodadas e limitações: docs/adr/0009-relatorios-agregacao.md.
+- Interface: aplicação iniciada com mvn spring-boot:run. Testes manuais das três missões concluídos sem erros, segundo confirmação do integrante responsável. Não foram fornecidas evidências individuais de cada passo nem medições HTTP do Raio-X da interface.
+- Escopo: E3-1, E3-2 e E3-3. Demais missões não validadas por esta contribuição. Não há validação de produção/PostgreSQL.

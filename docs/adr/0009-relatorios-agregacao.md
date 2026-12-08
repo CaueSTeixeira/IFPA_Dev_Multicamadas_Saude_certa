@@ -2,7 +2,7 @@
 
 - **Situação:** aceita após validação experimental em H2
 - **Data:** 2026-12-08
-- **Autores:** equipe SaúdeCerta (preencher antes do commit)
+- **Autores:** equipe SaúdeCerta
 
 ## Contexto
 RF17 (E3-3 do projeto-base): o ADMIN consulta totais por situação, profissional e especialidade em até um ano de calendário. O painel não possui persistência própria nem deve acessar o repositório de outro módulo. A E2 prevê consultas agregadas pela agenda, o que é compatível com o contrato do professor.
@@ -49,4 +49,4 @@ Resultado do teste: `BUILD SUCCESS` (1 teste, 0 falhas, 0 erros, 0 ignorados). T
 A agregação no banco apresentou menor tempo em todas as sete rodadas. A razão entre as medianas foi 145,21 / 4,69 = 30,96, equivalente a uma redução de aproximadamente 96,77% no tempo mediano medido. Os resultados confirmam a escolha de `GROUP BY` para o cenário avaliado, sem mudança nas regras de negócio ou nas fronteiras entre módulos.
 
 ### Limitações e acompanhamento
-A medição cobre o caminho de consulta e agregação, não a latência HTTP completa nem a composição de nomes e especialidades. Os resultados dependem do ambiente, da massa sintética e do H2; não representam uma garantia de desempenho em PostgreSQL ou produção. A configuração de CPU e memória do Codespace não foi registrada nos resultados fornecidos. A verificação HTTP pelo Raio-X da interface (roteiro, etapa 5) continua pendente de evidência. Não some tempos de chamadas aninhadas, pois já estão incluídos nos pais.
+A medição cobre o caminho de consulta e agregação, não a latência HTTP completa nem a composição de nomes e especialidades. Os resultados dependem do ambiente, da massa sintética e do H2; não representam uma garantia de desempenho em PostgreSQL ou produção. A configuração de CPU e memória do Codespace não foi registrada nos resultados fornecidos. A verificação HTTP pelo Raio-X da interface (roteiro, etapa 5) não possui evidência específica anexada ao registro de validação. Não some tempos de chamadas aninhadas, pois já estão incluídos nos pais.
