@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 import br.edu.ifpa.saudecerta.agenda.aplicacao.ConsultaRepositorio;
+import br.edu.ifpa.saudecerta.agenda.api.ContagemConsulta;
 import br.edu.ifpa.saudecerta.agenda.dominio.Consulta;
 
 /** ADAPTADOR DE SAIDA: implementa a porta ConsultaRepositorio usando Spring Data JPA. */
@@ -28,6 +29,13 @@ public class ConsultaRepositorioJpa implements ConsultaRepositorio {
     @Override
     public Optional<Consulta> buscarPorId(Long id) {
         return jpa.findById(id).map(ConsultaJpa::paraDominio);
+    }
+
+    @Override
+    public List<ContagemConsulta> contarNoPeriodo(LocalDate de, LocalDate ate) {
+        return jpa.contarNoPeriodo(de.atStartOfDay(), ate.plusDays(1).atStartOfDay()).stream()
+                .map(c -> new ContagemConsulta(c.getProfissionalId(), c.getStatus().name(), c.getTotal()))
+                .toList();
     }
 
     @Override

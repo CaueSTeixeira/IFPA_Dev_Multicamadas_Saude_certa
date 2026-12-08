@@ -22,7 +22,7 @@ Requisito → decisão → componente/tática → como se verifica. Ao concluir 
 | RF14 | Consultar a trilha de auditoria | `AuditoriaController`, `AuditoriaService` | `FluxoDaClinicaTest.leituraDeProntuarioEhAuditada` |
 | RF15 | Remarcar consulta | `Consulta.remarcar`, `AgendaService.remarcar`, `AgendaController`, tela Agenda | `RemarcacaoTest`; `FluxoDaClinicaTest.remarcacaoConflitosAuditoriaEHorarioLiberado` |
 | RF16 | Prescrever medicamentos | `Prescricao`, `ProntuarioService.prescrever`, `PrescricaoRepositorioJpa`, tela Atendimento e histórico | `PrescricaoTest`, `AtendimentoTest`, `FluxoDaClinicaTest.prescricaoPersistidaComAutorizacaoAlergiaHistoricoEAuditoria` |
-| RF17 | Relatórios de consultas | missão E3-3 | — |
+| RF17 | Relatórios de consultas | `PainelController`, `PainelService`, `PeriodoRelatorio`, `RelatorioConsultas`, `AgendaFachada.contarNoPeriodo`, `ConsultaRepositorioJpa`, tela Relatórios; ADR 0009 | `RelatorioConsultasTest`, `RelatorioConsultasIntegracaoTest`, `RelatorioRaioXTest` (medição opt-in), roteiro etapa 5 |
 | RF18 | Portal do paciente | missão E3-4 | — |
 
 ## Requisitos não funcionais
@@ -42,4 +42,4 @@ As lacunas estão registradas de propósito: uma matriz honesta mostra também o
 
 ## Correspondência histórica com E1 e E2
 
-A numeração vigente é a do projeto-base. Para referência, RF15 corresponde parcialmente ao RF06/RF07 de E1/E2; RF16 corresponde ao RF14 de E1/E2. RN02 (conflito), RN06 (imutabilidade) e RN11 (prescrição em atendimento aberto) são complementos compatíveis. RN05 (24 h) e a política de leitura clínica de E2 não são adotados nesta implementação por prioridade ao enunciado e às ADRs do professor.
+A numeração vigente é a do projeto-base. Para referência, RF15 corresponde parcialmente ao RF06/RF07 de E1/E2; RF16 corresponde ao RF14 de E1/E2; RF17 corresponde ao RF16 de E1/E2. RN02 (conflito), RN06 (imutabilidade) e RN11 (prescrição em atendimento aberto) são complementos compatíveis. RN05 (24 h) e a política de leitura clínica de E2 não são adotados nesta implementação por prioridade ao enunciado e às ADRs do professor.

@@ -2,7 +2,7 @@
 
 Sistema de gestão de clínica usado como estudo de caso da disciplina **Desenvolvimento de Aplicações Multicamadas** (IFPA, 2026.2, turma da noite).
 
-É uma aplicação completa e pequena: API REST em Java/Spring Boot, banco relacional e interface web. Ela funciona, mas está **incompleta de propósito**: as missões E3-1 (remarcação) e E3-2 (prescrição) estão implementadas nesta versão; as demais permanecem pendentes.
+É uma aplicação completa e pequena: API REST em Java/Spring Boot, banco relacional e interface web. Ela funciona, mas está **incompleta de propósito**: as missões E3-1 (remarcação), E3-2 (prescrição) e E3-3 (relatórios) estão implementadas nesta versão; as demais permanecem pendentes.
 
 > Todas as pessoas, CPFs e registros clínicos dos dados de demonstração são fictícios. O projeto é material de aula e não deve ser usado com dados reais.
 
@@ -20,13 +20,13 @@ Sistema de gestão de clínica usado como estudo de caso da disciplina **Desenvo
 1. **[ROTEIRO.md](ROTEIRO.md)** — como rodar no seu computador e o que explorar, passo a passo.
 2. **[docs/arquitetura.md](docs/arquitetura.md)** — o mapa do sistema (C4, camadas, módulos).
 3. **[MISSOES.md](MISSOES.md)** — enunciado original das missões.
-4. **[docs/e3/entrega-e3-1-e3-2.md](docs/e3/entrega-e3-1-e3-2.md)** — escopo, divergências com E1/E2 e validação desta contribuição.
+4. **[docs/e3/entrega-e3-1-e3-2.md](docs/e3/entrega-e3-1-e3-2.md)** — escopo das três missões, divergências com E1/E2 e validação desta contribuição.
 
 ## Entregas e documentação
 
 A E1 e a E2 já entregues são registros históricos no repositório do grupo (arquivos `docs/visao.md`, `docs/requisitos.md`, PDFs originais e diagramas de E2). A arquitetura, ADRs e matriz de rastreabilidade vigentes a partir da E3 são as versões únicas em `docs/`, baseadas no projeto do professor. Consulte a tag da E2 para a versão anterior desses documentos. Os diagramas vigentes estão em Mermaid em `docs/arquitetura.md`.
 
-E3-1 e E3-2: implementação realizada, validação Maven pendente. Demais missões E3 e PF: pendentes.
+E3-1, E3-2 e E3-3: implementadas e validadas em GitHub Codespaces (suíte Maven aprovada e testes manuais sem erros, conforme confirmação do integrante responsável em 08/12/2026). Benchmark comparativo da E3-3 aprovado: ver [ADR 0009](docs/adr/0009-relatorios-agregacao.md). Registro da validação: [validacao-local.txt](docs/e3/validacao-local.txt). Demais missões E3 e PF: fora do escopo desta contribuição.
 
 ## Rodar em uma linha
 
@@ -40,7 +40,7 @@ Depois abra <http://localhost:8080>. Requisitos: JDK 17 ou mais novo e Maven (ou
 |---|---|---|
 | `recepcao` | Recepção | agenda, pacientes |
 | `ana`, `rafael` | Profissional de saúde | atendimentos do dia, prontuário |
-| `admin` | Administração | profissionais, auditoria (sem acesso ao prontuário) |
+| `admin` | Administração | profissionais, auditoria e relatórios (sem acesso ao prontuário) |
 | `joana` | Paciente | portal de consultas pendente (E3-4) |
 
 Senha de todos: `saude123`.
@@ -72,7 +72,7 @@ src/main/java/br/edu/ifpa/saudecerta/
   prontuario/    atendimentos, prescrições e histórico clínico           (hexagonal)
   auditoria/     trilha de quem fez o quê
   seguranca/     login, token JWT, perfis de acesso
-  painel/        resumo do dia (só leitura, compõe outros módulos)
+  painel/        resumo do dia e relatórios (só leitura, compõe outros módulos)
   compartilhado/ erros da API, relógio e Raio-X
   demo/          dados de demonstração
 src/main/resources/static/   interface web

@@ -114,7 +114,7 @@ Marque cada requisito quando você o tiver visto funcionar.
 | RF14 | Consultar a trilha de auditoria: quem fez o quê e quando | 5 | pronto |
 | RF15 | Remarcar consulta | 3 | implementada (E3-1) |
 | RF16 | Prescrever medicamentos no atendimento | 4 | implementada (E3-2) |
-| RF17 | Relatórios de consultas por período | 5 | **missão E3-3** |
+| RF17 | Relatórios de consultas por período | 5 | implementada (E3-3) |
 | RF18 | Portal do paciente: ver e cancelar as próprias consultas | 7 | **missão E3-4** |
 
 Antes de começar, abra a barra escura **Raio-X** no rodapé (clique em "Abrir") e deixe-a aberta. Ela mostra o caminho de cada requisição pelas camadas do servidor. Você vai usá-la em todas as etapas.
@@ -245,7 +245,7 @@ As regras da clínica: consultas de 30 minutos, das 07:00 às 19:00, de segunda 
 
 ---
 
-### Etapa 5 — Auditoria (RF02, RF14, RF17) — usuário `admin`
+### Etapa 5 — Auditoria e relatórios (RF02, RF14, RF17) — usuário `admin`
 
 **Faça**
 
@@ -253,13 +253,16 @@ As regras da clínica: consultas de 30 minutos, das 07:00 às 19:00, de segunda 
 2. Abra "Auditoria". Localize: a tentativa de acesso recusada; as leituras de prontuário que você fez como `ana`; o cadastro do paciente da etapa 2.
 3. Use o filtro "Mostrar apenas o que envolve o paciente" e escolha Joana Batista Ferreira.
 4. Abra <http://localhost:8080/swagger-ui.html>, faça login pelo endpoint `POST /api/auth/login` com o usuário `admin`, copie o `token`, clique em "Authorize" (se disponível) ou use o arquivo `docs/api.http`, e chame `GET /api/pacientes/1/prontuario`.
-5. Abra "Relatórios".
+5. Abra "Relatórios". Escolha um intervalo dos últimos 90 dias, incluindo hoje, e clique em "Gerar relatório". Confira o total geral e a soma de cada uma das três tabelas.
+6. Escolha um dia sem consultas; confira o total zero. Tente inverter as datas ou selecionar mais de um ano: a API deve recusar com mensagem clara.
+7. Abra o Raio-X e confira o caminho PainelController → PainelService → AgendaService → ConsultaRepositorioJpa → ConsultaJpaRepository; a consulta de nomes usa CadastroFachada. Execute o experimento da [ADR 0009](docs/adr/0009-relatorios-agregacao.md) e registre os resultados antes da defesa.
 
 **Observe**
 
 - Passo 2: a trilha registra inclusive **leituras** e **tentativas recusadas**. As linhas de prontuário têm uma marca lateral.
 - Passo 4: o administrador recebe `403`. Ele administra o sistema, mas não vê dado clínico.
 - No Raio-X, a requisição recusada com 403 não mostra nenhum componente.
+- O relatório conta todos os estados, inclusive canceladas. As datas são inclusivas e a especialidade é a atual do profissional. A resposta não contém registros clínicos ou nomes de pacientes.
 
 **Responda**
 
