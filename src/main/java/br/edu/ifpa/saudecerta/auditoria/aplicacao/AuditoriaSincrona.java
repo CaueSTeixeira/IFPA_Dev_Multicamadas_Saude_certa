@@ -18,16 +18,16 @@ import br.edu.ifpa.saudecerta.auditoria.api.EventoDeAuditoria;
 @ConditionalOnProperty(name = "saudecerta.auditoria.modo", havingValue = "sincrona")
 public class AuditoriaSincrona implements Auditoria {
 
-    private final AuditoriaService gravador;
+    private final TrilhaDeAuditoria trilha;
     private final Clock relogio;
 
-    public AuditoriaSincrona(AuditoriaService gravador, Clock relogio) {
-        this.gravador = gravador;
+    public AuditoriaSincrona(TrilhaDeAuditoria trilha, Clock relogio) {
+        this.trilha = trilha;
         this.relogio = relogio;
     }
 
     @Override
     public void registrar(EventoDeAuditoria evento) {
-        gravador.gravar(new AuditoriaSolicitada(evento, LocalDateTime.now(relogio)));
+        trilha.gravar(new AuditoriaSolicitada(evento, LocalDateTime.now(relogio)));
     }
 }

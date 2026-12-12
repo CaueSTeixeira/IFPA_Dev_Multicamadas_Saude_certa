@@ -25,7 +25,7 @@ import br.edu.ifpa.saudecerta.auditoria.api.EventoDeAuditoria;
 @ExtendWith(OutputCaptureExtension.class)
 class OuvinteDeAuditoriaTest {
 
-    private final AuditoriaService gravador = mock(AuditoriaService.class);
+    private final TrilhaDeAuditoria gravador = mock(TrilhaDeAuditoria.class);
     private final OuvinteDeAuditoria ouvinte = new OuvinteDeAuditoria(gravador, 0);
     private final AuditoriaSolicitada solicitacao = new AuditoriaSolicitada(
             new EventoDeAuditoria("ana", "PROFISSIONAL", "PRONTUARIO_LIDO", "Prontuário", 7L, 7L, "Leitura"),
