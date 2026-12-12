@@ -1,5 +1,7 @@
 # SaúdeCerta — Sistema de Gestão de Clínica
 
+> **Registro histórico da E1.** Este texto é mantido como foi entregue. O sistema final segue o projeto-base do professor, e as diferenças (React, perfil MEDICO, 24 h, adendo, exames, convênio etc.) estão explicadas na seção 5 de [documentacao-final.md](documentacao-final.md). Requisitos vigentes e testes: [rastreabilidade.md](rastreabilidade.md).
+
 ## Entrega 1: Visão do produto
 
 IFPA · Tecnologia em Análise e Desenvolvimento de Sistemas · TEADS0347 – Desenvolvimento de Aplicações Multicamadas · Turma NOITE C795NL · 2026.2 · Docente: Márcio Goes do Nascimento

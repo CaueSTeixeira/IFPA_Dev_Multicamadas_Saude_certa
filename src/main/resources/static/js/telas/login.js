@@ -6,7 +6,7 @@ const DEMONSTRACAO = [
   ['ana', 'Dra. Ana Beatriz', 'atendimento e prontuário'],
   ['rafael', 'Dr. Rafael', 'atendimento e prontuário'],
   ['admin', 'Administração', 'profissionais e auditoria'],
-  ['joana', 'Joana (paciente)', 'portal, ainda por fazer'],
+  ['joana', 'Joana (paciente)', 'as próprias consultas'],
 ];
 
 export function telaLogin(raiz, aoEntrar) {

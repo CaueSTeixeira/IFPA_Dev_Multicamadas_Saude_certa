@@ -9,7 +9,7 @@ flowchart LR
     rec([Recepcionista]) --> sis
     pro([Profissional de saúde]) --> sis
     adm([Administrador]) --> sis
-    pac([Paciente]) -.->|portal: missão E3-4| sis
+    pac([Paciente]) -->|vê e cancela as próprias consultas| sis
     sis[[SaúdeCerta<br/>agenda, atendimento, prontuário, prescrições e relatórios]]
 ```
 
@@ -115,7 +115,7 @@ sequenceDiagram
     participant A as AuditoriaAssincrona
     participant F as Fila "auditoria-"
     participant O as OuvinteDeAuditoria
-    participant B as AuditoriaService + banco
+    participant B as TrilhaDeAuditoria (local ou remota)
     R->>A: registrar(evento)
     A->>F: publica AuditoriaSolicitada (evento + instante)
     A-->>R: retorna na hora
@@ -145,6 +145,40 @@ flowchart LR
 
 Serviço fora do ar: a gravação falha rápido, e o ouvinte tenta 3 vezes antes de mandar o evento para o log `saudecerta.auditoria.nao-gravada`. A consulta da trilha responde 503. A requisição do usuário não é afetada, porque a gravação é assíncrona.
 
+### Incremento PF-3: componente reutilizável
+
+A validação de CPF saiu do módulo `cadastro` e virou um componente com versão própria, publicado em um repositório Maven dentro do projeto (ADR 0012). Dois projetos dependem da mesma versão publicada:
+
+```mermaid
+flowchart LR
+    comp[componentes/validador-cpf<br/>Cpf + @CpfValido<br/>Java puro] -->|mvn deploy| repo[(repositorio-maven/<br/>validador-cpf 1.0.0)]
+    repo -->|dependência 1.0.0| mono[Monólito SaúdeCerta<br/>PacienteService, PacienteResposta]
+    repo -->|dependência 1.0.0| ex[exemplos/cadastro-minimo<br/>sem Spring]
+```
+
+### Incremento E3-4: portal do paciente
+
+`PortalController` e `PortalDoPacienteService` ficam no módulo `agenda`, dono das consultas. Nenhuma rota do portal recebe o número do paciente: ele vem do token (`UsuarioLogado.pacienteId()`). Consulta de outro paciente responde 404, a mesma resposta de uma consulta que não existe. A resposta (`ConsultaDoPortal`) não tem campos clínicos.
+
+### Incremento E3-5: conflito de horário sob concorrência
+
+`AgendaService` passou a chamar uma nova porta de saída, `TravaDaAgenda`, antes de verificar o conflito. O adaptador `TravaPessimista` faz `SELECT ... FOR UPDATE` em uma linha por agenda (profissional e paciente) da tabela `agenda_trava`, que pertence ao próprio módulo (ADR 0013):
+
+```mermaid
+sequenceDiagram
+    participant A as Recepção A
+    participant B as Recepção B
+    participant S as AgendaService
+    participant T as agenda_trava
+    A->>S: agendar Dra. Ana 09:00
+    S->>T: FOR UPDATE profissional:1
+    B->>S: agendar Dra. Ana 09:00
+    S->>T: FOR UPDATE profissional:1 (espera)
+    S-->>A: 201 (grava e faz commit, libera a trava)
+    T-->>S: trava liberada para B
+    S-->>B: 409 "já tem consulta nesse horário"
+```
+
 ## 5. Transversais
 
 | Preocupação | Solução | Onde |
@@ -153,6 +187,7 @@ Serviço fora do ar: a gravação falha rápido, e o ouvinte tenta 3 vezes antes
 | Autorização | perfis (RBAC) por rota + regra de "profissional responsável" no domínio | `SecurityConfig`, `Atendimento`, ADR 0004 |
 | Auditoria | evento publicado na requisição e gravado de forma assíncrona (`@Async`); trilha local ou no Serviço de Auditoria (REST, banco próprio) | `auditoria`, `servico-auditoria/`, ADR 0010 (substitui a 0003) e ADR 0011 |
 | Comunicação entre serviços | REST + JSON, chave compartilhada `X-Api-Key`, timeouts curtos, 3 tentativas, 503 na consulta | `TrilhaRemota`, `ChaveDeApiFilter`, ADR 0011 |
+| Concorrência na agenda | bloqueio pessimista (`SELECT ... FOR UPDATE`) por agenda de profissional e de paciente, em tabela própria; espera longa vira 409 | `TravaPessimista`, ADR 0013 |
 | Erros | Problem Details (RFC 9457) em um único ponto | `TratadorDeErros` |
 | Tempo | `Clock` injetado | `RelogioConfig` |
 | Observação das camadas | AOP + filtro HTTP | `compartilhado.raiox`, `docs/raio-x.md` |

@@ -55,4 +55,9 @@ public class ConsultaRepositorioJpa implements ConsultaRepositorio {
         return jpa.findByPacienteIdAndInicioBetweenOrderByInicio(pacienteId, data.atStartOfDay(),
                 data.atTime(LocalTime.MAX)).stream().map(ConsultaJpa::paraDominio).toList();
     }
+
+    @Override
+    public List<Consulta> doPaciente(Long pacienteId) {
+        return jpa.findByPacienteIdOrderByInicioDesc(pacienteId).stream().map(ConsultaJpa::paraDominio).toList();
+    }
 }

@@ -115,7 +115,7 @@ Marque cada requisito quando você o tiver visto funcionar.
 | RF15 | Remarcar consulta | 3 | implementada (E3-1) |
 | RF16 | Prescrever medicamentos no atendimento | 4 | implementada (E3-2) |
 | RF17 | Relatórios de consultas por período | 5 | implementada (E3-3) |
-| RF18 | Portal do paciente: ver e cancelar as próprias consultas | 7 | **missão E3-4** |
+| RF18 | Portal do paciente: ver e cancelar as próprias consultas | 7 | implementado (E3-4) |
 
 Antes de começar, abra a barra escura **Raio-X** no rodapé (clique em "Abrir") e deixe-a aberta. Ela mostra o caminho de cada requisição pelas camadas do servidor. Você vai usá-la em todas as etapas.
 
@@ -298,8 +298,9 @@ As regras da clínica: consultas de 30 minutos, das 07:00 às 19:00, de segunda 
 
 **Faça**
 
-1. Entre como `joana`.
-2. Leia o cartão da missão.
+1. Entre como `joana`. A tela "Minhas consultas" separa as próximas consultas do histórico.
+2. Cancele uma consulta futura (o motivo é obrigatório). Depois entre como `admin` e veja o cancelamento na Auditoria.
+3. No Raio-X, abra a chamada `GET /api/portal/consultas`: a URL não leva o número da paciente.
 
 **Responda**
 

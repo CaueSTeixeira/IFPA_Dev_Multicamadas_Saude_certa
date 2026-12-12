@@ -1,8 +1,8 @@
 # SaúdeCerta
 
-Sistema de gestão de clínica usado como estudo de caso da disciplina **Desenvolvimento de Aplicações Multicamadas** (IFPA, 2026.2, turma da noite).
+Sistema web de gestão de clínica: cadastro de pacientes e profissionais, agenda sem conflito de horário, prontuário eletrônico somente-anexação, prescrições, relatórios, portal do paciente e trilha de auditoria de todo acesso a dados clínicos.
 
-É uma aplicação completa e pequena: API REST em Java/Spring Boot, banco relacional e interface web. Ela funciona, mas está **incompleta de propósito**: as missões E3-1 (remarcação), E3-2 (prescrição) e E3-3 (relatórios) estão implementadas nesta versão; as demais permanecem pendentes.
+É o estudo de caso da disciplina **TEADS0347, Desenvolvimento de Aplicações Multicamadas** (IFPA, Tecnologia em Análise e Desenvolvimento de Sistemas, 2026.2, turma da noite, prof. Márcio Goes do Nascimento).
 
 > Todas as pessoas, CPFs e registros clínicos dos dados de demonstração são fictícios. O projeto é material de aula e não deve ser usado com dados reais.
 
@@ -15,40 +15,51 @@ Sistema de gestão de clínica usado como estudo de caso da disciplina **Desenvo
 | Herlei Cauã Pimentel da Silva | @hcps01 |
 | Leonei Maciel Cardoso Júnior | @leoneimaciel |
 
-## Por onde começar
+## Situação das entregas
 
-1. **[ROTEIRO.md](ROTEIRO.md)** — como rodar no seu computador e o que explorar, passo a passo.
-2. **[docs/arquitetura.md](docs/arquitetura.md)** — o mapa do sistema (C4, camadas, módulos).
-3. **[MISSOES.md](MISSOES.md)** — enunciado original das missões.
-4. **[docs/e3/entrega-e3-1-e3-2.md](docs/e3/entrega-e3-1-e3-2.md)** — escopo das três missões, divergências com E1/E2 e validação desta contribuição.
+| Entrega | Situação | Onde ver |
+|---|---|---|
+| E1: visão e requisitos | entregue (registro histórico) | `docs/visao.md`, `docs/requisitos.md`, `docs/E1_Visao_e_Requisitos.pdf` |
+| E2: projeto arquitetural | entregue (registro histórico) | `docs/E2_Projeto_Arquitetural.pdf`, `docs/diagramas/` |
+| E3-1: remarcação de consulta | implementada | [ADR 0007](docs/adr/0007-remarcacao-identidade.md) |
+| E3-2: prescrições | implementada | [ADR 0008](docs/adr/0008-prescricao-persistencia.md) |
+| E3-3: relatórios | implementada | [ADR 0009](docs/adr/0009-relatorios-agregacao.md) |
+| E3-4: portal do paciente | implementada | `PortalDoPacienteTest` |
+| E3-5: conflito de horário sob concorrência | implementada | [ADR 0013](docs/adr/0013-conflito-de-horario-concorrente.md) |
+| E3-6: casos de uso testados sem banco | implementada | `AgendaServiceTest`, `ProntuarioServiceTest` |
+| PF-1: serviço extraído com API própria | implementada | [`servico-auditoria/`](servico-auditoria/README.md), [ADR 0011](docs/adr/0011-servico-de-auditoria.md) |
+| PF-2: auditoria assíncrona | implementada | [ADR 0010](docs/adr/0010-auditoria-assincrona.md) |
+| PF-3: componente reutilizável | implementada | [`componentes/validador-cpf`](componentes/validador-cpf/README.md), [ADR 0012](docs/adr/0012-componente-validador-cpf.md) |
+| PF: documentação consolidada | pronta | [documentacao-final.md](docs/documentacao-final.md) e o [PDF](docs/SaudeCerta-Documentacao-Final.pdf) |
+| PF: apresentação e defesa | pronta | [slides](docs/apresentacao/slides.html) e [roteiro da defesa](docs/apresentacao/roteiro-da-defesa.md) |
 
-## Entregas e documentação
+Os documentos da E1 e da E2 ficam como foram entregues. O que mudou desde então, e por quê, está na seção 5 da [documentação final](docs/documentacao-final.md).
 
-A E1 e a E2 já entregues são registros históricos no repositório do grupo (arquivos `docs/visao.md`, `docs/requisitos.md`, PDFs originais e diagramas de E2). A arquitetura, ADRs e matriz de rastreabilidade vigentes a partir da E3 são as versões únicas em `docs/`, baseadas no projeto do professor. Consulte a tag da E2 para a versão anterior desses documentos. Os diagramas vigentes estão em Mermaid em `docs/arquitetura.md`.
+## Como rodar
 
-E3-1, E3-2 e E3-3: implementadas e validadas em GitHub Codespaces (suíte Maven aprovada e testes manuais sem erros, conforme confirmação do integrante responsável em 08/12/2026). Benchmark comparativo da E3-3 aprovado: ver [ADR 0009](docs/adr/0009-relatorios-agregacao.md). Registro da validação: [validacao-local.txt](docs/e3/validacao-local.txt). Demais missões E3 e PF: fora do escopo desta contribuição.
+Requisitos: **JDK 17 ou mais novo** e **Maven** (ou uma IDE que já traga o Maven). Não precisa instalar banco nem Node.
 
-**PF-2 (auditoria assíncrona):** implementada. A trilha de auditoria é gravada em outra thread, fora do caminho da requisição, com 3 tentativas e log de falhas. Decisão, medição com o Raio-X e riscos em [ADR 0010](docs/adr/0010-auditoria-assincrona.md). O modo síncrono antigo continua disponível com `saudecerta.auditoria.modo=sincrona`.
-
-**PF-1 (serviço extraído):** implementada. A auditoria virou o **Serviço de Auditoria** ([`servico-auditoria/`](servico-auditoria/README.md)), com API REST e banco próprios. O monólito fala com ele por HTTP, com chave entre serviços. Decisão, custo/benefício e comportamento com o serviço fora do ar em [ADR 0011](docs/adr/0011-servico-de-auditoria.md).
-
-**PF-3 (componente reutilizável):** implementada. A validação de CPF virou o componente versionado [`componentes/validador-cpf`](componentes/validador-cpf/README.md) (`br.edu.ifpa.componentes:validador-cpf:1.0.0`), publicado em `repositorio-maven/` dentro do projeto. O SaúdeCerta e o exemplo [`exemplos/cadastro-minimo`](exemplos/cadastro-minimo/README.md) dependem dele. Decisão em [ADR 0012](docs/adr/0012-componente-validador-cpf.md).
-
-**E3-6 (casos de uso sem banco):** implementada. `AgendaServiceTest` e `ProntuarioServiceTest` usam dublês em memória das portas e um `Clock` fixo, sem subir o Spring. A comparação de tempo com o `FluxoDaClinicaTest` está em [arquitetura.md](docs/arquitetura.md#hexagonal-módulos-agenda-e-prontuario).
-
-## Rodar em uma linha
-
-```
+```powershell
 mvn spring-boot:run
 ```
 
-Depois abra <http://localhost:8080>. Requisitos: JDK 17 ou mais novo e Maven (ou uma IDE que já traga o Maven). Detalhes e solução de problemas no roteiro.
+Abra <http://localhost:8080> e entre com um usuário de demonstração. A senha de todos é `saude123`.
 
-Assim tudo roda em um processo, com a trilha de auditoria no banco do monólito.
+| Usuário | Perfil | O que enxerga |
+|---|---|---|
+| `recepcao` | Recepção | agenda e pacientes |
+| `ana`, `rafael` | Profissional de saúde | atendimentos do dia e prontuário |
+| `admin` | Administração | profissionais, auditoria e relatórios (sem acesso ao prontuário) |
+| `joana` | Paciente | as próprias consultas, com cancelamento das futuras |
 
-## Rodar com o serviço de auditoria (dois processos)
+Assim tudo roda em um processo só: o banco H2 fica em memória (os dados voltam ao estado inicial a cada reinício) e a trilha de auditoria fica numa tabela do próprio monólito. Outras formas de explorar o sistema:
+- `/swagger-ui.html`: a documentação interativa da API;
+- `docs/api.http`: requisições prontas para o IntelliJ ou o VS Code;
+- [ROTEIRO.md](ROTEIRO.md): o passo a passo de exploração e a solução de problemas.
 
-Os dois processos precisam da **mesma** chave entre serviços, só por variável de ambiente (nunca no código). Use dois terminais PowerShell.
+### Com o Serviço de Auditoria (dois processos)
+
+Os dois processos precisam da **mesma** chave entre serviços. Ela é passada só por variável de ambiente e nunca entra no código. Use dois terminais PowerShell abertos na raiz do projeto.
 
 Terminal 1, o Serviço de Auditoria (porta 8081, banco próprio em `servico-auditoria/dados/`):
 
@@ -65,22 +76,80 @@ $env:AUDITORIA_CHAVE_API = "troque-por-uma-chave-longa-e-aleatoria"
 mvn spring-boot:run "-Dspring-boot.run.profiles=servicos"
 ```
 
-Abra a tela "Auditoria" como `admin`: os registros vêm do serviço. Para ver a falha controlada, pare o terminal 1. As telas da clínica continuam funcionando, e a auditoria mostra "Serviço de auditoria indisponível".
+Na tela "Auditoria", como `admin`, os registros vêm do serviço. Para ver a falha controlada, pare o terminal 1: as telas da clínica continuam funcionando, e a auditoria mostra "Serviço de auditoria indisponível".
 
-Testes: `mvn test` na raiz (monólito, sem precisar do serviço) e `mvn test` em `servico-auditoria/`.
+## Testes
 
-| Usuário | Perfil | O que enxerga |
+São quatro projetos Maven, cada um com seus testes:
+
+| Projeto | Comando | Testes |
 |---|---|---|
-| `recepcao` | Recepção | agenda, pacientes |
-| `ana`, `rafael` | Profissional de saúde | atendimentos do dia, prontuário |
-| `admin` | Administração | profissionais, auditoria e relatórios (sem acesso ao prontuário) |
-| `joana` | Paciente | portal de consultas pendente (E3-4) |
+| Monólito | `mvn test` | 94 (3 são medições opcionais, ligadas com `-Dsaudecerta.benchmark=true`) |
+| Serviço de Auditoria | `cd servico-auditoria; mvn test` | 5 |
+| Componente validador de CPF | `cd componentes/validador-cpf; mvn test` | 6 |
+| Exemplo que usa o componente | `cd exemplos/cadastro-minimo; mvn test` | 3 |
 
-Senha de todos: `saude123`.
+Os testes do monólito cobrem quatro níveis:
+- **domínio puro**, que roda em milissegundos;
+- **casos de uso** com dublês em memória e relógio fixo, sem subir o Spring;
+- **integração** de ponta a ponta (Spring, H2 e HTTP), incluindo duas threads disputando o mesmo horário;
+- **regras de arquitetura** com ArchUnit: importar a classe errada quebra o build.
 
-## Tecnologias
+## Arquitetura em resumo
 
-Java 17+, Spring Boot 3.5 (Web, Data JPA, Validation, Security com JWT, AOP), H2 em memória (PostgreSQL opcional), springdoc-openapi, JUnit 5, AssertJ e ArchUnit. A interface é HTML, CSS e JavaScript puros, servidos pela própria aplicação, sem etapa de build.
+```mermaid
+flowchart LR
+    nav[Navegador] -->|HTTPS + JSON, token JWT| mono[Monólito SaúdeCerta<br/>porta 8080]
+    mono --> bd[(Banco do monólito)]
+    mono -->|REST + X-Api-Key| aud[Serviço de Auditoria<br/>porta 8081]
+    aud --> bdaud[(Banco da auditoria)]
+```
+
+- **Monólito modular** (ADR 0001): cada módulo só usa o pacote `api` do outro, e não há chave estrangeira entre módulos.
+- **Hexagonal onde há regra** (ADR 0002): agenda e prontuário têm domínio puro, portas e adaptadores. O cadastro usa camadas simples.
+- **Auditoria assíncrona** (ADR 0010): a requisição publica um evento, e outra thread grava a trilha, com 3 tentativas.
+- **Serviço extraído** (ADR 0011): a trilha pode morar no Serviço de Auditoria, que tem API e banco próprios.
+- **Bloqueio pessimista por agenda** (ADR 0013): garante a regra de conflito mesmo com pedidos simultâneos.
+- **Segurança** (ADRs 0004 e 0005): token JWT, perfis por rota e a regra de "profissional responsável" no domínio.
+
+O mapa completo (C4, sequências e transversais) está em [docs/arquitetura.md](docs/arquitetura.md).
+
+## Estrutura do repositório
+
+```
+src/main/java/br/edu/ifpa/saudecerta/
+  cadastro/      pacientes, profissionais, especialidades             (camadas)
+  agenda/        consultas, conflito de horário, portal do paciente   (hexagonal)
+  prontuario/    atendimentos, prescrições e histórico clínico        (hexagonal)
+  auditoria/     trilha de quem fez o quê (local ou no serviço)
+  seguranca/     login, token JWT, perfis de acesso
+  painel/        resumo do dia e relatórios (só leitura)
+  compartilhado/ erros da API, relógio e Raio-X
+  demo/          dados de demonstração
+src/main/resources/static/   interface web (HTML, CSS e JavaScript, sem build)
+src/test/java/               testes de domínio, de casos de uso, de integração e de arquitetura
+servico-auditoria/           Serviço de Auditoria: projeto Maven separado, API e banco próprios
+componentes/validador-cpf/   componente reutilizável de CPF, versão 1.0.0
+exemplos/cadastro-minimo/    segundo projeto que usa o componente (sem Spring)
+repositorio-maven/           versões publicadas dos componentes
+docs/                        documentação, ADRs, rastreabilidade, PDF e apresentação
+```
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [docs/documentacao-final.md](docs/documentacao-final.md) | documento vigente do Projeto Final: o que foi entregue, atendimento ao enunciado, divergências com E1/E2 e lacunas |
+| [docs/SaudeCerta-Documentacao-Final.pdf](docs/SaudeCerta-Documentacao-Final.pdf) | o mesmo conteúdo em PDF, com arquitetura, rastreabilidade e ADRs; gerado com `node docs/pdf/gerar-pdf.mjs` |
+| [docs/arquitetura.md](docs/arquitetura.md) | C4 (contexto, contêineres, componentes), estilos internos e incrementos |
+| [docs/rastreabilidade.md](docs/rastreabilidade.md) | requisito → decisão → componente → teste |
+| [docs/adr/](docs/adr/) | as 13 decisões de arquitetura, com alternativas e custo/benefício |
+| [docs/raio-x.md](docs/raio-x.md) | a ferramenta que mostra por quais camadas cada requisição passa |
+| [docs/apresentacao/](docs/apresentacao/) | slides e roteiro da defesa |
+| [ROTEIRO.md](ROTEIRO.md) | passo a passo para rodar e explorar |
+| [MISSOES.md](MISSOES.md) | enunciado original das missões |
+
+Os diagramas são escritos em Mermaid dentro dos próprios arquivos Markdown, então mudam junto com o código no mesmo commit.
 
 ## Onde está cada assunto da disciplina
 
@@ -88,35 +157,18 @@ Java 17+, Spring Boot 3.5 (Web, Data JPA, Validation, Security com JWT, AOP), H2
 |---|---|
 | Camadas (apresentação, aplicação, persistência) | módulo `cadastro`; Raio-X no rodapé da interface |
 | Arquitetura hexagonal (portas e adaptadores) | módulos `agenda` e `prontuario` |
-| Padrões: Repository, Service, DTO, Facade, injeção de dependência | `*Repository`, `*Service`, `*Resposta`/`*Info`, `*Fachada` |
+| Padrões: Repository, Service, DTO, Facade | `*Repository` (cadastro) e `*Repositorio` (portas), `*Service`, `*Resposta`/`*Info`, `*Fachada` |
+| Injeção de dependências | construtores em todo o código; `TrilhaLocal`/`TrilhaRemota` trocadas por configuração; dublês nos testes |
 | API REST (recursos, verbos, códigos de status, Problem Details) | controllers, `TratadorDeErros`, `docs/api.http`, `/swagger-ui.html` |
-| Atributos de qualidade: segurança, auditabilidade, testabilidade | `SecurityConfig`, módulo `auditoria`, `src/test` |
-| Processamento assíncrono por eventos (`@Async`, `@EventListener`) | `auditoria.aplicacao.AuditoriaAssincrona`, `OuvinteDeAuditoria`, ADR 0010 |
-| Arquitetura baseada em serviços (serviço extraído, REST entre serviços) | `servico-auditoria/`, `auditoria.cliente.TrilhaRemota`, ADR 0011 |
-| Componente reutilizável, versionado e usado por dois projetos | `componentes/validador-cpf`, `exemplos/cadastro-minimo`, ADR 0012 |
-| Casos de uso testados sem banco, com dublês das portas | `AgendaServiceTest`, `ProntuarioServiceTest` |
-| Decisões e tradeoffs | `docs/adr/` |
-| Rastreabilidade requisito → decisão → componente → teste | `docs/rastreabilidade.md` |
+| Segurança e controle de acesso | `SecurityConfig`, `Atendimento.exigirResponsavel`, portal com ID vindo do token |
+| Processamento assíncrono por eventos | `AuditoriaAssincrona`, `OuvinteDeAuditoria`, ADR 0010 |
+| Arquitetura baseada em serviços | `servico-auditoria/`, `TrilhaRemota`, ADR 0011 |
+| Componente reutilizável e versionado | `componentes/validador-cpf`, `exemplos/cadastro-minimo`, ADR 0012 |
+| Concorrência e bloqueio pessimista | `TravaPessimista`, `ConflitoConcorrenteTest`, ADR 0013 |
+| Testabilidade e pirâmide de testes | `AgendaServiceTest`, `ProntuarioServiceTest`, `FluxoDaClinicaTest` |
 | Arquitetura verificada por teste | `ArquiteturaTest` (ArchUnit) |
-| Base para serviços e reutilização (Projeto Final) | pacotes `api` de cada módulo; missões PF |
+| Decisões e tradeoffs | `docs/adr/` |
 
-## Estrutura
+## Tecnologias
 
-```
-src/main/java/br/edu/ifpa/saudecerta/
-  cadastro/      pacientes, profissionais, especialidades   (camadas)
-  agenda/        consultas                                  (hexagonal)
-  prontuario/    atendimentos, prescrições e histórico clínico           (hexagonal)
-  auditoria/     trilha de quem fez o quê
-  seguranca/     login, token JWT, perfis de acesso
-  painel/        resumo do dia e relatórios (só leitura, compõe outros módulos)
-  compartilhado/ erros da API, relógio e Raio-X
-  demo/          dados de demonstração
-src/main/resources/static/   interface web
-servico-auditoria/           Serviço de Auditoria: projeto Maven separado, API e banco próprios (PF-1)
-componentes/validador-cpf/   componente reutilizável de CPF (PF-3)
-exemplos/cadastro-minimo/    segundo projeto que usa o componente
-repositorio-maven/           versões publicadas dos componentes (ADR 0012)
-src/test/java/               testes de domínio, de casos de uso (dublês em memória), de arquitetura e de integração
-docs/                        arquitetura, ADRs, rastreabilidade, requisições prontas
-```
+Java 17+, Spring Boot 3.5 (Web, Data JPA, Validation, Security com JWT, AOP), H2 (PostgreSQL opcional pelo perfil `postgres`), springdoc-openapi, JUnit 5, AssertJ, Mockito, Awaitility e ArchUnit. A interface é HTML, CSS e JavaScript puros, servidos pela própria aplicação.
