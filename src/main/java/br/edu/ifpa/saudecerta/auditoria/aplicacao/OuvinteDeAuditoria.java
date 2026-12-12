@@ -30,12 +30,12 @@ public class OuvinteDeAuditoria {
     private static final Logger NAO_GRAVADA = LoggerFactory.getLogger("saudecerta.auditoria.nao-gravada");
     private static final Logger LOG = LoggerFactory.getLogger(OuvinteDeAuditoria.class);
 
-    private final AuditoriaService gravador;
+    private final TrilhaDeAuditoria trilha;
     private final long pausaEntreTentativasMs;
 
-    public OuvinteDeAuditoria(AuditoriaService gravador,
+    public OuvinteDeAuditoria(TrilhaDeAuditoria trilha,
             @Value("${saudecerta.auditoria.pausa-entre-tentativas-ms:200}") long pausaEntreTentativasMs) {
-        this.gravador = gravador;
+        this.trilha = trilha;
         this.pausaEntreTentativasMs = pausaEntreTentativasMs;
     }
 
@@ -49,7 +49,7 @@ public class OuvinteDeAuditoria {
     boolean processar(AuditoriaSolicitada solicitacao) {
         for (int tentativa = 1; tentativa <= TENTATIVAS; tentativa++) {
             try {
-                gravador.gravar(solicitacao);
+                trilha.gravar(solicitacao);
                 return true;
             } catch (RuntimeException erro) {
                 LOG.warn("Falha ao gravar auditoria (tentativa {} de {}): {}", tentativa, TENTATIVAS,

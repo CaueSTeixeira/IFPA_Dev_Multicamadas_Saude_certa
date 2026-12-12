@@ -1,35 +1,37 @@
-package br.edu.ifpa.saudecerta.auditoria.aplicacao;
+package br.edu.ifpa.saudecerta.auditoria.persistencia;
 
 import java.util.List;
 
-import org.springframework.stereotype.Service;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.edu.ifpa.saudecerta.auditoria.api.EventoDeAuditoria;
+import br.edu.ifpa.saudecerta.auditoria.aplicacao.AuditoriaSolicitada;
+import br.edu.ifpa.saudecerta.auditoria.aplicacao.RegistroAuditado;
+import br.edu.ifpa.saudecerta.auditoria.aplicacao.TrilhaDeAuditoria;
 import br.edu.ifpa.saudecerta.auditoria.modelo.RegistroDeAuditoria;
-import br.edu.ifpa.saudecerta.auditoria.persistencia.RegistroDeAuditoriaRepository;
 
 /**
- * Grava e consulta a trilha de auditoria.
- *
- * QUEM chama a gravacao depende do modo (ADR 0010): na auditoria sincrona e a
- * propria requisicao (AuditoriaSincrona); na assincrona e uma thread da
- * auditoria (OuvinteDeAuditoria). A gravacao em si e a mesma nos dois modos.
+ * Trilha no banco do proprio monolito (destino "local", o padrao): o SaudeCerta
+ * continua subindo com um unico comando, sem depender do servico externo.
  *
  * REQUIRES_NEW: o registro e gravado em transacao propria. Se a operacao de
  * negocio falhar e sofrer rollback, a trilha permanece - tentativas tambem
- * interessam.
+ * interessam (ADR 0003 e 0010).
  */
-@Service
-public class AuditoriaService {
+@Component
+@ConditionalOnProperty(name = "saudecerta.auditoria.destino", havingValue = "local", matchIfMissing = true)
+public class TrilhaLocal implements TrilhaDeAuditoria {
 
     private final RegistroDeAuditoriaRepository registros;
 
-    public AuditoriaService(RegistroDeAuditoriaRepository registros) {
+    public TrilhaLocal(RegistroDeAuditoriaRepository registros) {
         this.registros = registros;
     }
 
+    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void gravar(AuditoriaSolicitada solicitacao) {
         EventoDeAuditoria evento = solicitacao.evento();
@@ -38,11 +40,16 @@ public class AuditoriaService {
                 limitar(evento.detalhe(), 300)));
     }
 
+    @Override
     @Transactional(readOnly = true)
-    public List<RegistroDeAuditoria> recentes(Long pacienteId) {
-        return pacienteId == null
+    public List<RegistroAuditado> recentes(Long pacienteId) {
+        List<RegistroDeAuditoria> lista = pacienteId == null
                 ? registros.findTop200ByOrderByQuandoDescIdDesc()
                 : registros.findTop200ByPacienteIdOrderByQuandoDescIdDesc(pacienteId);
+        return lista.stream()
+                .map(r -> new RegistroAuditado(r.getId(), r.getQuando(), r.getUsuario(), r.getPerfil(), r.getAcao(),
+                        r.getRecurso(), r.getRecursoId(), r.getPacienteId(), r.getDetalhe()))
+                .toList();
     }
 
     private static String limitar(String texto, int tamanho) {
