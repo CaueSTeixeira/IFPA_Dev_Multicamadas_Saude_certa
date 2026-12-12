@@ -195,3 +195,61 @@ sequenceDiagram
 ## 6. Como a arquitetura é protegida
 
 `ArquiteturaTest` (ArchUnit) transforma as regras acima em testes. Importar a classe errada quebra o build e a mensagem diz qual regra e em qual linha.
+
+## 7. Divergências entre E1/E2 e o sistema entregue
+
+A partir da E3 a referência passou a ser o projeto-base do professor (`MISSOES.md` e suas ADRs). Itens da E1/E2 que não cabiam nele ou no prazo foram ajustados ou deixados de fora, e cada caso fica registrado aqui.
+
+| E1/E2 dizia | O sistema entregue | Por quê |
+|---|---|---|
+| Interface em React (SPA) | SPA em JavaScript puro (módulos ES), servida pelo próprio Spring | vem do projeto-base; dispensa build de front-end e mantém o "rodar em uma linha" (RNF02) |
+| Perfil `MEDICO` | perfil `PROFISSIONAL` | o projeto-base atende profissionais de saúde em geral |
+| Sessão no servidor | token JWT, sem estado | ADR 0005 |
+| ADMIN lê prontuário; médico com vínculo (RN10) | só o profissional lê e altera o prontuário; alterar exige ser o responsável pelo atendimento | ADR 0004: menor privilégio (LGPD); ADMIN fica com auditoria e relatórios |
+| Paciente lê o próprio prontuário (RN12) | o portal mostra as **consultas** do paciente, sem conteúdo clínico | escopo da missão E3-4; ler o prontuário pelo portal exigiria auditar e filtrar o conteúdo, o que fica como evolução |
+| CPF não é chave; alerta de duplicidade liberável (RN01) | CPF único, recusado se repetido (409) | regra do projeto-base; mais simples e evita duplicidade de cadastro |
+| Convênio obrigatório (RN09) | não há campo convênio; e-mail opcional e alertas clínicos | faturamento e convênios estavam fora do escopo da E1, e o projeto-base não tem esse campo |
+| Tipos de consulta de 40 e 20 min (RN03) e disponibilidade por profissional (RF04) | duração única de 30 min e grade da clínica (07h às 19h, sem domingo) | regra do projeto-base; a verificação de conflito é por intervalo e já suportaria durações diferentes |
+| Antecedência mínima de 24 h para cancelar e remarcar (RN05) | cancelar e remarcar exigem consulta ainda não iniciada (agendada ou aguardando); o novo horário precisa ser futuro; no portal, o paciente só cancela consulta futura | prioridade ao enunciado das missões; registrado na rastreabilidade |
+| Adendo em atendimento finalizado (RF09) | não implementado; o atendimento finalizado é imutável | o somente-anexação (RN06) está garantido; o adendo fica como evolução |
+| Solicitação de exames (RF15) | não implementada | opcional na missão E3-2 |
+| Auditoria de tentativas negadas (RF12) | prescrições negadas são auditadas; o 403 das rotas não é | escolha da equipe no PF-2 (ADR 0010) |
+| Gerência de usuários pelo ADMIN (RF13) | usuários de demonstração criados na inicialização | fora das missões |
+| Healthcheck com Actuator e backup diário (RNF06, RNF09 da E1) | não implementados | lacunas conhecidas (seção 8) |
+| Numeração RF01 a RF17 da E1 | numeração RF01 a RF18 do projeto-base | a matriz de rastreabilidade registra a correspondência |
+
+
+## 8. Lacunas conhecidas
+
+- **Desempenho (RNF06):** medido manualmente com o Raio-X, sem teste automatizado de carga.
+- **Disponibilidade (RNF07):** a auditoria pode cair sem parar a clínica, mas o monólito é um processo só. O H2 em memória perde os dados ao reiniciar. O perfil `postgres` existe, mas não foi exercitado nesta entrega porque o computador da equipe não tem Docker.
+- **Chave entre serviços:** uma chave compartilhada (`X-Api-Key`) por variável de ambiente. Para produção, o caminho seria um token de serviço com expiração ou mTLS (ADR 0011).
+- **Auditoria em memória:** se o processo morrer com eventos na fila, eles se perdem. A ADR 0010 mede essa janela, e uma fila persistente seria a evolução.
+
+
+## 9. Roteiro de demonstração para a defesa
+
+Dois terminais PowerShell na raiz do projeto, com a **mesma** chave entre serviços nos dois (a chave não aparece na tela projetada).
+
+Terminal 1, o Serviço de Auditoria:
+
+```powershell
+cd servico-auditoria
+$env:AUDITORIA_CHAVE_API = "<chave-longa-e-aleatoria>"
+mvn spring-boot:run
+```
+
+Terminal 2, o monólito com o perfil `servicos`:
+
+```powershell
+$env:AUDITORIA_CHAVE_API = "<chave-longa-e-aleatoria>"
+mvn spring-boot:run "-Dspring-boot.run.profiles=servicos"
+```
+
+1. **Camadas e auditoria assíncrona (PF-2):** em <http://localhost:8080>, entrar como `ana` e abrir o prontuário de um paciente. O Raio-X no rodapé mostra as camadas percorridas.
+2. **Serviço extraído (PF-1):** entrar como `admin`. A tela Auditoria mostra o registro da leitura, vindo do Serviço de Auditoria.
+3. **Falha controlada (ADR 0011):** parar o terminal 1. Como `ana`, o prontuário continua abrindo; como `admin`, a Auditoria mostra "Serviço de auditoria indisponível" (503).
+4. **Portal do paciente (E3-4):** entrar como `joana` e mostrar "Minhas consultas" com o cancelamento de uma consulta futura.
+5. **Concorrência (E3-5) e componente (PF-3):** `mvn -q test "-Dtest=ConflitoSemTravaTest,ConflitoConcorrenteTest"` e `cd exemplos/cadastro-minimo; mvn test`.
+
+Plano B, se o segundo processo falhar na sala: `mvn spring-boot:run` (um processo, auditoria local) e os passos 1, 2, 4 e 5.

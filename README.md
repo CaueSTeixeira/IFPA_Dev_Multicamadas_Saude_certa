@@ -30,10 +30,10 @@ Sistema web de gestão de clínica: cadastro de pacientes e profissionais, agend
 | PF-1: serviço extraído com API própria | implementada | [`servico-auditoria/`](servico-auditoria/README.md), [ADR 0011](docs/adr/0011-servico-de-auditoria.md) |
 | PF-2: auditoria assíncrona | implementada | [ADR 0010](docs/adr/0010-auditoria-assincrona.md) |
 | PF-3: componente reutilizável | implementada | [`componentes/validador-cpf`](componentes/validador-cpf/README.md), [ADR 0012](docs/adr/0012-componente-validador-cpf.md) |
-| PF: documentação consolidada | pronta | [documentacao-final.md](docs/documentacao-final.md) e o [PDF](docs/SaudeCerta-Documentacao-Final.pdf) |
-| PF: apresentação e defesa | pronta | [slides](docs/apresentacao/slides.html) e [roteiro da defesa](docs/apresentacao/roteiro-da-defesa.md) |
+| PF-4: documentação consolidada | pronta | [arquitetura.md](docs/arquitetura.md) (C4, divergências e lacunas), [ADRs](docs/adr/), [rastreabilidade.md](docs/rastreabilidade.md) |
+| PF: roteiro de demonstração para a defesa | pronto | [arquitetura.md, seção 9](docs/arquitetura.md) |
 
-Os documentos da E1 e da E2 ficam como foram entregues. O que mudou desde então, e por quê, está na seção 5 da [documentação final](docs/documentacao-final.md).
+Os documentos da E1 e da E2 ficam como foram entregues. O que mudou desde então, e por quê, está na seção 7 de [arquitetura.md](docs/arquitetura.md).
 
 ## Como rodar
 
@@ -132,20 +132,17 @@ servico-auditoria/           Serviço de Auditoria: projeto Maven separado, API 
 componentes/validador-cpf/   componente reutilizável de CPF, versão 1.0.0
 exemplos/cadastro-minimo/    segundo projeto que usa o componente (sem Spring)
 repositorio-maven/           versões publicadas dos componentes
-docs/                        documentação, ADRs, rastreabilidade, PDF e apresentação
+docs/                        arquitetura (C4), ADRs, rastreabilidade, registros da E1, E2 e E3
 ```
 
 ## Documentação
 
 | Documento | Conteúdo |
 |---|---|
-| [docs/documentacao-final.md](docs/documentacao-final.md) | documento vigente do Projeto Final: o que foi entregue, atendimento ao enunciado, divergências com E1/E2 e lacunas |
-| [docs/SaudeCerta-Documentacao-Final.pdf](docs/SaudeCerta-Documentacao-Final.pdf) | o mesmo conteúdo em PDF, com arquitetura, rastreabilidade e ADRs; gerado com `node docs/pdf/gerar-pdf.mjs` |
-| [docs/arquitetura.md](docs/arquitetura.md) | C4 (contexto, contêineres, componentes), estilos internos e incrementos |
+| [docs/arquitetura.md](docs/arquitetura.md) | documento vigente: C4 (contexto, contêineres, componentes), estilos internos, incrementos, divergências com E1/E2, lacunas e roteiro de demonstração |
 | [docs/rastreabilidade.md](docs/rastreabilidade.md) | requisito → decisão → componente → teste |
 | [docs/adr/](docs/adr/) | as 13 decisões de arquitetura, com alternativas e custo/benefício |
 | [docs/raio-x.md](docs/raio-x.md) | a ferramenta que mostra por quais camadas cada requisição passa |
-| [docs/apresentacao/](docs/apresentacao/) | slides e roteiro da defesa |
 | [ROTEIRO.md](ROTEIRO.md) | passo a passo para rodar e explorar |
 | [MISSOES.md](MISSOES.md) | enunciado original das missões |
 
