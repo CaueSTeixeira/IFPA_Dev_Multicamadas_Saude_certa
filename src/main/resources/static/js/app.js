@@ -11,7 +11,7 @@ import { telaProntuario, telaAtendimento } from './telas/prontuario.js';
 import { telaProfissionais } from './telas/profissionais.js';
 import { telaAuditoria } from './telas/auditoria.js';
 import { telaRelatorios } from './telas/relatorios.js';
-import { telaMissao } from './telas/missao.js';
+import { telaPortal } from './telas/portal.js';
 
 const raiz = document.getElementById('app');
 
@@ -23,7 +23,7 @@ const ROTAS = [
   { caminho: 'profissionais', titulo: 'Profissionais', perfis: ['ADMIN'], tela: telaProfissionais },
   { caminho: 'auditoria', titulo: 'Auditoria', perfis: ['ADMIN'], tela: telaAuditoria },
   { caminho: 'relatorios', titulo: 'Relatórios', perfis: ['ADMIN'], tela: telaRelatorios },
-  { caminho: 'portal', titulo: 'Minhas consultas', perfis: ['PACIENTE'], missao: 'E3-4', tela: (area) => telaMissao(area, 'E3-4') },
+  { caminho: 'portal', titulo: 'Minhas consultas', perfis: ['PACIENTE'], tela: telaPortal },
   // Rotas sem item de menu
   { caminho: 'prontuario', perfis: ['PROFISSIONAL'], tela: telaProntuario },
   { caminho: 'atendimento', perfis: ['PROFISSIONAL'], tela: telaAtendimento },

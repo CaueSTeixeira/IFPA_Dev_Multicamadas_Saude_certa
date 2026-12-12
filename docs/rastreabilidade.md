@@ -23,7 +23,7 @@ Requisito → decisão → componente/tática → como se verifica. Ao concluir 
 | RF15 | Remarcar consulta | `Consulta.remarcar`, `AgendaService.remarcar` (com `TravaDaAgenda`), `AgendaController`, tela Agenda | `RemarcacaoTest`; `FluxoDaClinicaTest.remarcacaoConflitosAuditoriaEHorarioLiberado` |
 | RF16 | Prescrever medicamentos | `Prescricao`, `ProntuarioService.prescrever`, `PrescricaoRepositorioJpa`, tela Atendimento e histórico | `PrescricaoTest`, `AtendimentoTest`, `FluxoDaClinicaTest.prescricaoPersistidaComAutorizacaoAlergiaHistoricoEAuditoria` |
 | RF17 | Relatórios de consultas | `PainelController`, `PainelService`, `PeriodoRelatorio`, `RelatorioConsultas`, `AgendaFachada.contarNoPeriodo`, `ConsultaRepositorioJpa`, tela Relatórios; ADR 0009 | `RelatorioConsultasTest`, `RelatorioConsultasIntegracaoTest`, `RelatorioRaioXTest` (medição opt-in), roteiro etapa 5 |
-| RF18 | Portal do paciente | missão E3-4 | — |
+| RF18 | Portal do paciente: ver as próprias consultas e cancelar uma futura (E3-4) | `PortalDoPacienteService`, `PortalController`, `ConsultaDoPortal` (sem dado clínico), tela "Minhas consultas"; `pacienteId` só do token | `PortalDoPacienteTest` (inclui trocar o ID na URL → 404) |
 
 ## Requisitos não funcionais
 

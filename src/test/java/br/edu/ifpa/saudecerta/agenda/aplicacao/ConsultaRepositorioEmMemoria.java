@@ -64,6 +64,12 @@ public class ConsultaRepositorioEmMemoria implements ConsultaRepositorio {
         return filtrar(c -> c.getPacienteId().equals(pacienteId) && c.getInicio().toLocalDate().equals(data));
     }
 
+    @Override
+    public List<Consulta> doPaciente(Long pacienteId) {
+        return consultas.values().stream().filter(c -> c.getPacienteId().equals(pacienteId))
+                .sorted(Comparator.comparing(Consulta::getInicio).reversed()).toList();
+    }
+
     public int quantidade() {
         return consultas.size();
     }
