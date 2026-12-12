@@ -153,6 +153,7 @@ Serviço fora do ar: a gravação falha rápido, e o ouvinte tenta 3 vezes antes
 | Autorização | perfis (RBAC) por rota + regra de "profissional responsável" no domínio | `SecurityConfig`, `Atendimento`, ADR 0004 |
 | Auditoria | evento publicado na requisição e gravado de forma assíncrona (`@Async`); trilha local ou no Serviço de Auditoria (REST, banco próprio) | `auditoria`, `servico-auditoria/`, ADR 0010 (substitui a 0003) e ADR 0011 |
 | Comunicação entre serviços | REST + JSON, chave compartilhada `X-Api-Key`, timeouts curtos, 3 tentativas, 503 na consulta | `TrilhaRemota`, `ChaveDeApiFilter`, ADR 0011 |
+| Concorrência na agenda | bloqueio pessimista (`SELECT ... FOR UPDATE`) por agenda de profissional e de paciente, em tabela própria; espera longa vira 409 | `TravaPessimista`, ADR 0013 |
 | Erros | Problem Details (RFC 9457) em um único ponto | `TratadorDeErros` |
 | Tempo | `Clock` injetado | `RelogioConfig` |
 | Observação das camadas | AOP + filtro HTTP | `compartilhado.raiox`, `docs/raio-x.md` |
