@@ -1,0 +1,2 @@
+# Artefatos publicados (ADR 0012): bytes intactos, senao os checksums .sha1/.md5 deixam de conferir.
+repositorio-maven/** binary
