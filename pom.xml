@@ -23,7 +23,26 @@
         <archunit.version>1.4.1</archunit.version>
     </properties>
 
+    <!--
+      Repositorio Maven DENTRO do projeto (ADR 0012): guarda as versoes publicadas
+      dos componentes reutilizaveis (pasta componentes/). Assim o projeto compila
+      com um unico "mvn", sem instalar nada antes.
+    -->
+    <repositories>
+        <repository>
+            <id>repositorio-do-projeto</id>
+            <url>file://${project.basedir}/repositorio-maven</url>
+        </repository>
+    </repositories>
+
     <dependencies>
+        <!-- Componente reutilizavel (PF-3): validacao de CPF, versao fixa -->
+        <dependency>
+            <groupId>br.edu.ifpa.componentes</groupId>
+            <artifactId>validador-cpf</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+
         <!-- Camada de apresentacao: API REST -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

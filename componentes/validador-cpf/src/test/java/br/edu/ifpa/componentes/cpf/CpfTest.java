@@ -1,4 +1,4 @@
-package br.edu.ifpa.saudecerta.cadastro.modelo;
+package br.edu.ifpa.componentes.cpf;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,5 +27,19 @@ class CpfTest {
     @Test
     void formataComMascara() {
         assertThat(Cpf.formatar("15881399803")).isEqualTo("158.813.998-03");
+    }
+
+    @Test
+    void formatarNaoMexeNoQueNaoTemOnzeDigitos() {
+        assertThat(Cpf.formatar("123")).isEqualTo("123");
+        assertThat(Cpf.limpar(null)).isEmpty();
+    }
+
+    @Test
+    void anotacaoUsaAMesmaRegraEAceitaNulo() {
+        CpfValidoValidator validador = new CpfValidoValidator();
+        assertThat(validador.isValid("158.813.998-03", null)).isTrue();
+        assertThat(validador.isValid("111.111.111-11", null)).isFalse();
+        assertThat(validador.isValid(null, null)).as("nulo fica a cargo de @NotBlank").isTrue();
     }
 }
