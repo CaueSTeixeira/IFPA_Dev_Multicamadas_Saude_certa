@@ -28,6 +28,8 @@ A E1 e a E2 já entregues são registros históricos no repositório do grupo (a
 
 E3-1, E3-2 e E3-3: implementadas e validadas em GitHub Codespaces (suíte Maven aprovada e testes manuais sem erros, conforme confirmação do integrante responsável em 08/12/2026). Benchmark comparativo da E3-3 aprovado: ver [ADR 0009](docs/adr/0009-relatorios-agregacao.md). Registro da validação: [validacao-local.txt](docs/e3/validacao-local.txt). Demais missões E3 e PF: fora do escopo desta contribuição.
 
+**PF-2 (auditoria assíncrona):** implementada. A trilha de auditoria é gravada em outra thread, fora do caminho da requisição, com 3 tentativas e log de falhas. Decisão, medição com o Raio-X e riscos em [ADR 0010](docs/adr/0010-auditoria-assincrona.md). O modo síncrono antigo continua disponível com `saudecerta.auditoria.modo=sincrona`.
+
 ## Rodar em uma linha
 
 ```
@@ -58,6 +60,7 @@ Java 17+, Spring Boot 3.5 (Web, Data JPA, Validation, Security com JWT, AOP), H2
 | Padrões: Repository, Service, DTO, Facade, injeção de dependência | `*Repository`, `*Service`, `*Resposta`/`*Info`, `*Fachada` |
 | API REST (recursos, verbos, códigos de status, Problem Details) | controllers, `TratadorDeErros`, `docs/api.http`, `/swagger-ui.html` |
 | Atributos de qualidade: segurança, auditabilidade, testabilidade | `SecurityConfig`, módulo `auditoria`, `src/test` |
+| Processamento assíncrono por eventos (`@Async`, `@EventListener`) | `auditoria.aplicacao.AuditoriaAssincrona`, `OuvinteDeAuditoria`, ADR 0010 |
 | Decisões e tradeoffs | `docs/adr/` |
 | Rastreabilidade requisito → decisão → componente → teste | `docs/rastreabilidade.md` |
 | Arquitetura verificada por teste | `ArquiteturaTest` (ArchUnit) |

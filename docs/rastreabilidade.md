@@ -30,7 +30,7 @@ Requisito → decisão → componente/tática → como se verifica. Ao concluir 
 | ID | Requisito | Decisão | Componente / tática | Verificação |
 |---|---|---|---|---|
 | RNF01 | Dados de saúde só para quem precisa (LGPD) | ADR 0004 | RBAC por rota, responsável no domínio; ADMIN, RECEPCAO e PACIENTE não leem prontuário | `prontuarioRestritoAProfissionais` |
-| RNF02 | Todo acesso ao prontuário é auditável | ADR 0003 | `Auditoria.registrar` em leitura e escrita; transação própria | `leituraDeProntuarioEhAuditada` |
+| RNF02 | Todo acesso ao prontuário é auditável, sem atrasar a resposta | ADR 0010 (substitui a 0003) | `Auditoria.registrar` em leitura e escrita; evento assíncrono (`AuditoriaAssincrona`, `OuvinteDeAuditoria`), transação própria, 3 tentativas e log de falhas | `leituraDeProntuarioEhAuditada`, `AuditoriaAssincronaTest`, `OuvinteDeAuditoriaTest`, `AuditoriaSincronaTest`; medição `Auditoria*RaioXTest` (opt-in) |
 | RNF03 | Senhas nunca em claro | ADR 0005 | hash BCrypt; token assinado | revisão de `Usuario` e `SecurityConfig` |
 | RNF04 | Novos módulos sem impacto no núcleo | ADR 0001 | módulos com pacote `api`; sem ciclos | `ArquiteturaTest` (regras de módulo) |
 | RNF05 | Regras de negócio testáveis sem infraestrutura | ADR 0002 | domínio puro; portas e adaptadores | `ArquiteturaTest.dominio_nao_conhece_framework...`; testes de domínio |

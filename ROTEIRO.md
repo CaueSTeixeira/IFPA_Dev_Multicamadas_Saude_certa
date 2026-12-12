@@ -267,7 +267,7 @@ As regras da clínica: consultas de 30 minutos, das 07:00 às 19:00, de segunda 
 **Responda**
 
 1. Por que a requisição com 403 não passou por nenhuma camada da aplicação? Quem respondeu?
-2. A auditoria é gravada antes de a resposta voltar ao usuário (síncrona). Qual é o custo disso? Qual seria o risco de fazer depois (assíncrona)? Compare com `docs/adr/0003-auditoria-sincrona.md`.
+2. Desde a PF-2 a auditoria é gravada **depois** da resposta, em outra thread (assíncrona). O que se ganhou e qual é o risco? Compare `docs/adr/0003-auditoria-sincrona.md` (antes) com `docs/adr/0010-auditoria-assincrona.md` (agora). Para ver o comportamento antigo, suba com `--saudecerta.auditoria.modo=sincrona`.
 3. A trilha mostra *que* a Dra. Ana leu o prontuário, mas não *por quê*. Isso é suficiente para a LGPD? O que você acrescentaria?
 
 ---
@@ -364,12 +364,12 @@ Repita com outra violação: dentro de `PainelService`, tente usar `ConsultaRepo
 Leia `docs/raio-x.md`. Depois:
 
 1. Compare o rastro de `GET /api/pacientes` com o de `GET /api/agenda`. Qual visita mais componentes? Por quê?
-2. No rastro de `POST /api/consultas`, some os tempos da auditoria. Que fração do tempo total ela representa?
+2. No rastro de `POST /api/consultas`, some os tempos da auditoria. Que fração do tempo total ela representa? Repita com a aplicação no modo síncrono (`--saudecerta.auditoria.modo=sincrona`) e compare: por que a gravação da trilha deixou de aparecer no rastro?
 3. Pare a aplicação e suba de novo com o Raio-X desligado: `mvn spring-boot:run "-Dspring-boot.run.arguments=--saudecerta.raio-x.ativo=false"`. O que muda na interface?
 
 ### C6. Ler as decisões
 
-Leia as seis ADRs em `docs/adr/`. Para cada uma, escreva em uma frase: qual era a alternativa e o que foi sacrificado ao escolher.
+Leia as ADRs em `docs/adr/`. Para cada uma, escreva em uma frase: qual era a alternativa e o que foi sacrificado ao escolher.
 
 ---
 
