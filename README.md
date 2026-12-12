@@ -32,6 +32,10 @@ E3-1, E3-2 e E3-3: implementadas e validadas em GitHub Codespaces (suíte Maven 
 
 **PF-1 (serviço extraído):** implementada. A auditoria virou o **Serviço de Auditoria** ([`servico-auditoria/`](servico-auditoria/README.md)), com API REST e banco próprios. O monólito fala com ele por HTTP, com chave entre serviços. Decisão, custo/benefício e comportamento com o serviço fora do ar em [ADR 0011](docs/adr/0011-servico-de-auditoria.md).
 
+**PF-3 (componente reutilizável):** implementada. A validação de CPF virou o componente versionado [`componentes/validador-cpf`](componentes/validador-cpf/README.md) (`br.edu.ifpa.componentes:validador-cpf:1.0.0`), publicado em `repositorio-maven/` dentro do projeto. O SaúdeCerta e o exemplo [`exemplos/cadastro-minimo`](exemplos/cadastro-minimo/README.md) dependem dele. Decisão em [ADR 0012](docs/adr/0012-componente-validador-cpf.md).
+
+**E3-6 (casos de uso sem banco):** implementada. `AgendaServiceTest` e `ProntuarioServiceTest` usam dublês em memória das portas e um `Clock` fixo, sem subir o Spring. A comparação de tempo com o `FluxoDaClinicaTest` está em [arquitetura.md](docs/arquitetura.md#hexagonal-módulos-agenda-e-prontuario).
+
 ## Rodar em uma linha
 
 ```
@@ -89,6 +93,8 @@ Java 17+, Spring Boot 3.5 (Web, Data JPA, Validation, Security com JWT, AOP), H2
 | Atributos de qualidade: segurança, auditabilidade, testabilidade | `SecurityConfig`, módulo `auditoria`, `src/test` |
 | Processamento assíncrono por eventos (`@Async`, `@EventListener`) | `auditoria.aplicacao.AuditoriaAssincrona`, `OuvinteDeAuditoria`, ADR 0010 |
 | Arquitetura baseada em serviços (serviço extraído, REST entre serviços) | `servico-auditoria/`, `auditoria.cliente.TrilhaRemota`, ADR 0011 |
+| Componente reutilizável, versionado e usado por dois projetos | `componentes/validador-cpf`, `exemplos/cadastro-minimo`, ADR 0012 |
+| Casos de uso testados sem banco, com dublês das portas | `AgendaServiceTest`, `ProntuarioServiceTest` |
 | Decisões e tradeoffs | `docs/adr/` |
 | Rastreabilidade requisito → decisão → componente → teste | `docs/rastreabilidade.md` |
 | Arquitetura verificada por teste | `ArquiteturaTest` (ArchUnit) |
@@ -108,6 +114,9 @@ src/main/java/br/edu/ifpa/saudecerta/
   demo/          dados de demonstração
 src/main/resources/static/   interface web
 servico-auditoria/           Serviço de Auditoria: projeto Maven separado, API e banco próprios (PF-1)
-src/test/java/               testes de domínio, de arquitetura e de integração
+componentes/validador-cpf/   componente reutilizável de CPF (PF-3)
+exemplos/cadastro-minimo/    segundo projeto que usa o componente
+repositorio-maven/           versões publicadas dos componentes (ADR 0012)
+src/test/java/               testes de domínio, de casos de uso (dublês em memória), de arquitetura e de integração
 docs/                        arquitetura, ADRs, rastreabilidade, requisições prontas
 ```
