@@ -90,6 +90,15 @@ flowchart LR
 
 As setas de dependência apontam para dentro. `Consulta` não importa Spring nem JPA, por isso seus testes rodam em milissegundos. O custo é o mapeamento `Consulta ⇄ ConsultaJpa`. A comparação entre os dois estilos está na ADR 0002.
 
+**Casos de uso testados sem banco (E3-6).** Como os serviços recebem tudo pelo construtor (injeção de dependências), o teste pode trocar cada adaptador de saída por um **dublê em memória** que implementa a mesma porta: `ConsultaRepositorioEmMemoria`, `AtendimentosEmMemoria`, `AgendaEmMemoria` (no lugar da `AgendaFachada`), `CadastroEmMemoria` e `AuditoriaEmMemoria`, além de um `Clock` fixo. `AgendaServiceTest` (7 testes) e `ProntuarioServiceTest` (5 testes) criam o serviço com `new`, sem Spring, sem JPA e sem H2.
+
+| Medição (`mvn test`, 12/12/2026) | Testes | Tempo da classe | Por teste |
+|---|---|---|---|
+| `AgendaServiceTest` + `ProntuarioServiceTest` (sem Spring) | 12 | 0,16 s | ~0,01 s |
+| `FluxoDaClinicaTest` (Spring + H2 + HTTP) | 8 | 3,7 s | ~0,46 s |
+
+O tempo do `FluxoDaClinicaTest` ainda **não inclui** subir o contexto do Spring, que os testes de integração dividem entre si e que responde pela maior parte dos ~29 s do `mvn test`. A diferença vem do que cada teste atravessa: o teste de caso de uso exercita só o núcleo hexagonal (aplicação + domínio) e fica na base da pirâmide de testes, rápido e preciso para apontar a regra quebrada. O teste de ponta a ponta passa por todas as camadas (filtro de segurança, controller, JSON, transação, JPA, banco) e prova que os adaptadores reais estão ligados, mas é lento e, quando falha, não diz em qual camada. Os dois são necessários: os dublês não testam o SQL nem o bloqueio do banco, e por isso o conflito sob concorrência é testado com o banco real (ADR 0013).
+
 ### Incrementos E3-1, E3-2 e E3-3
 
 A remarcação usa o mesmo agregado `Consulta` e o adaptador de persistência existente (ADR 0007). A prescrição fica em `prontuario/dominio/Prescricao`, com porta `PrescricaoRepositorio` e adaptador `PrescricaoRepositorioJpa` (ADR 0008). `ProntuarioService` orquestra emissão, leitura, histórico e auditoria; não há acesso direto à persistência de outros módulos.
