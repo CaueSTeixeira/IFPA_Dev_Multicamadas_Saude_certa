@@ -14,6 +14,8 @@ import org.springframework.util.ClassUtils;
  *   ..web..           -> Apresentacao
  *   ..aplicacao..     -> Aplicacao
  *   ..persistencia..  -> Persistencia (adaptadores e repositorios Spring Data)
+ *   ..cliente..       -> Persistencia (clientes HTTP de outro servico que guarda
+ *                        os dados, ex.: TrilhaRemota, ADR 0011)
  *
  * O dominio nao aparece no rastro: sao objetos Java puros, que o Spring nao
  * gerencia e portanto nao intercepta. Pergunta para a equipe: isso e um
@@ -29,6 +31,7 @@ public class RaioXAspect {
     @Around("within(br.edu.ifpa.saudecerta..web..*)"
             + " || within(br.edu.ifpa.saudecerta..aplicacao..*)"
             + " || within(br.edu.ifpa.saudecerta..persistencia..*)"
+            + " || within(br.edu.ifpa.saudecerta..cliente..*)"
             + " || execution(* org.springframework.data.repository.Repository+.*(..))")
     public Object observar(ProceedingJoinPoint ponto) throws Throwable {
         Rastro rastro = RaioXContexto.atual();

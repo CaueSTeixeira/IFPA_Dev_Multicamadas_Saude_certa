@@ -28,6 +28,10 @@ A E1 e a E2 já entregues são registros históricos no repositório do grupo (a
 
 E3-1, E3-2 e E3-3: implementadas e validadas em GitHub Codespaces (suíte Maven aprovada e testes manuais sem erros, conforme confirmação do integrante responsável em 08/12/2026). Benchmark comparativo da E3-3 aprovado: ver [ADR 0009](docs/adr/0009-relatorios-agregacao.md). Registro da validação: [validacao-local.txt](docs/e3/validacao-local.txt). Demais missões E3 e PF: fora do escopo desta contribuição.
 
+**PF-2 (auditoria assíncrona):** implementada. A trilha de auditoria é gravada em outra thread, fora do caminho da requisição, com 3 tentativas e log de falhas. Decisão, medição com o Raio-X e riscos em [ADR 0010](docs/adr/0010-auditoria-assincrona.md). O modo síncrono antigo continua disponível com `saudecerta.auditoria.modo=sincrona`.
+
+**PF-1 (serviço extraído):** implementada. A auditoria virou o **Serviço de Auditoria** ([`servico-auditoria/`](servico-auditoria/README.md)), com API REST e banco próprios. O monólito fala com ele por HTTP, com chave entre serviços. Decisão, custo/benefício e comportamento com o serviço fora do ar em [ADR 0011](docs/adr/0011-servico-de-auditoria.md).
+
 ## Rodar em uma linha
 
 ```
@@ -35,6 +39,31 @@ mvn spring-boot:run
 ```
 
 Depois abra <http://localhost:8080>. Requisitos: JDK 17 ou mais novo e Maven (ou uma IDE que já traga o Maven). Detalhes e solução de problemas no roteiro.
+
+Assim tudo roda em um processo, com a trilha de auditoria no banco do monólito.
+
+## Rodar com o serviço de auditoria (dois processos)
+
+Os dois processos precisam da **mesma** chave entre serviços, só por variável de ambiente (nunca no código). Use dois terminais PowerShell.
+
+Terminal 1, o Serviço de Auditoria (porta 8081, banco próprio em `servico-auditoria/dados/`):
+
+```powershell
+cd servico-auditoria
+$env:AUDITORIA_CHAVE_API = "troque-por-uma-chave-longa-e-aleatoria"
+mvn spring-boot:run
+```
+
+Terminal 2, o monólito com o perfil `servicos` (porta 8080):
+
+```powershell
+$env:AUDITORIA_CHAVE_API = "troque-por-uma-chave-longa-e-aleatoria"
+mvn spring-boot:run "-Dspring-boot.run.profiles=servicos"
+```
+
+Abra a tela "Auditoria" como `admin`: os registros vêm do serviço. Para ver a falha controlada, pare o terminal 1. As telas da clínica continuam funcionando, e a auditoria mostra "Serviço de auditoria indisponível".
+
+Testes: `mvn test` na raiz (monólito, sem precisar do serviço) e `mvn test` em `servico-auditoria/`.
 
 | Usuário | Perfil | O que enxerga |
 |---|---|---|
@@ -58,6 +87,8 @@ Java 17+, Spring Boot 3.5 (Web, Data JPA, Validation, Security com JWT, AOP), H2
 | Padrões: Repository, Service, DTO, Facade, injeção de dependência | `*Repository`, `*Service`, `*Resposta`/`*Info`, `*Fachada` |
 | API REST (recursos, verbos, códigos de status, Problem Details) | controllers, `TratadorDeErros`, `docs/api.http`, `/swagger-ui.html` |
 | Atributos de qualidade: segurança, auditabilidade, testabilidade | `SecurityConfig`, módulo `auditoria`, `src/test` |
+| Processamento assíncrono por eventos (`@Async`, `@EventListener`) | `auditoria.aplicacao.AuditoriaAssincrona`, `OuvinteDeAuditoria`, ADR 0010 |
+| Arquitetura baseada em serviços (serviço extraído, REST entre serviços) | `servico-auditoria/`, `auditoria.cliente.TrilhaRemota`, ADR 0011 |
 | Decisões e tradeoffs | `docs/adr/` |
 | Rastreabilidade requisito → decisão → componente → teste | `docs/rastreabilidade.md` |
 | Arquitetura verificada por teste | `ArquiteturaTest` (ArchUnit) |
@@ -76,6 +107,7 @@ src/main/java/br/edu/ifpa/saudecerta/
   compartilhado/ erros da API, relógio e Raio-X
   demo/          dados de demonstração
 src/main/resources/static/   interface web
+servico-auditoria/           Serviço de Auditoria: projeto Maven separado, API e banco próprios (PF-1)
 src/test/java/               testes de domínio, de arquitetura e de integração
 docs/                        arquitetura, ADRs, rastreabilidade, requisições prontas
 ```

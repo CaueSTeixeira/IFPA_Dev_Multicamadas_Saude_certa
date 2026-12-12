@@ -72,7 +72,7 @@ class ArquiteturaTest {
     static final ArchRule prontuario_e_fechado = modulo("prontuario", "dominio", "aplicacao", "adaptador");
 
     @ArchTest
-    static final ArchRule auditoria_so_e_usada_pela_api = modulo("auditoria", "modelo", "persistencia", "aplicacao", "web");
+    static final ArchRule auditoria_so_e_usada_pela_api = modulo("auditoria", "modelo", "persistencia", "aplicacao", "web", "config", "cliente");
 
     @ArchTest
     static final ArchRule seguranca_so_e_usada_pela_api = modulo("seguranca", "modelo", "persistencia", "aplicacao", "web", "config");
