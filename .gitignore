@@ -8,3 +8,6 @@ target/
 *.log
 
 .env
+
+# Banco H2 em arquivo do servico de auditoria
+dados/
