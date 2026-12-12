@@ -98,3 +98,14 @@ Authorization: Bearer {{token}}
 ### E3-3: maior que um ano, esperado HTTP 422
 GET {{base}}/api/relatorios/consultas?de=2025-01-01&ate=2026-01-02
 Authorization: Bearer {{token}}
+
+### E3-4: entre como "joana" (login acima). Minhas consultas: futuras e passadas, sem dado clinico.
+GET {{base}}/api/portal/consultas
+Authorization: Bearer {{token}}
+
+### E3-4: cancelar uma consulta futura sua (ajuste o ID). Consulta de outro paciente responde 404.
+POST {{base}}/api/portal/consultas/1/cancelamento
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "motivo": "Não poderei comparecer" }

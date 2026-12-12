@@ -8,7 +8,7 @@ Requisito → decisão → componente/tática → como se verifica. Ao concluir 
 |---|---|---|---|
 | RF01 | Entrar com usuário e senha | `AuthController`, `AutenticacaoService` | `FluxoDaClinicaTest.recusaSenhaErrada` |
 | RF02 | Acesso conforme o perfil | `SecurityConfig` | `FluxoDaClinicaTest.prontuarioRestritoAProfissionais` |
-| RF03 | Manter pacientes (CPF válido e único) | `PacienteController`, `PacienteService`, `Cpf` | `CpfTest`; roteiro, etapa 2 |
+| RF03 | Manter pacientes (CPF válido e único) | `PacienteController`, `PacienteService`, componente `validador-cpf` (`Cpf`, ADR 0012) | `CpfTest` (no componente); roteiro, etapa 2 |
 | RF04 | Manter profissionais e especialidades | `ProfissionalController`, `ProfissionalService` | roteiro, etapa 6 |
 | RF05 | Ver a agenda do dia por profissional | `AgendaController`, `AgendaService` | roteiro, etapa 3 |
 | RF06 | Agendar consulta sem conflito de horário, inclusive com pedidos simultâneos (E3-5, ADR 0013) | `Consulta.agendar`, `Consulta.conflitaCom`, `AgendaService.agendar`, `TravaDaAgenda` / `TravaPessimista` | `ConsultaTest`; `AgendaServiceTest`; `FluxoDaClinicaTest.agendaEDetectaConflito`; `ConflitoSemTravaTest` (o problema); `ConflitoConcorrenteTest` (a correção) |
@@ -19,7 +19,7 @@ Requisito → decisão → componente/tática → como se verifica. Ao concluir 
 | RF11 | Registrar queixa, evolução e conduta | `Atendimento.registrar` | `AtendimentoTest` |
 | RF12 | Finalizar atendimento, que passa a ser imutável | `Atendimento.finalizar` | `AtendimentoTest.finalizadoEhImutavel` |
 | RF13 | Consultar o histórico clínico do paciente | `ProntuarioService.doPaciente` | `FluxoDaClinicaTest.prontuarioRestritoAProfissionais` |
-| RF14 | Consultar a trilha de auditoria | `AuditoriaController`, `AuditoriaService` | `FluxoDaClinicaTest.leituraDeProntuarioEhAuditada` |
+| RF14 | Consultar a trilha de auditoria | `AuditoriaController`, porta `TrilhaDeAuditoria` (`TrilhaLocal` ou `TrilhaRemota`) | `FluxoDaClinicaTest.leituraDeProntuarioEhAuditada` |
 | RF15 | Remarcar consulta | `Consulta.remarcar`, `AgendaService.remarcar` (com `TravaDaAgenda`), `AgendaController`, tela Agenda | `RemarcacaoTest`; `FluxoDaClinicaTest.remarcacaoConflitosAuditoriaEHorarioLiberado` |
 | RF16 | Prescrever medicamentos | `Prescricao`, `ProntuarioService.prescrever`, `PrescricaoRepositorioJpa`, tela Atendimento e histórico | `PrescricaoTest`, `AtendimentoTest`, `FluxoDaClinicaTest.prescricaoPersistidaComAutorizacaoAlergiaHistoricoEAuditoria` |
 | RF17 | Relatórios de consultas | `PainelController`, `PainelService`, `PeriodoRelatorio`, `RelatorioConsultas`, `AgendaFachada.contarNoPeriodo`, `ConsultaRepositorioJpa`, tela Relatórios; ADR 0009 | `RelatorioConsultasTest`, `RelatorioConsultasIntegracaoTest`, `RelatorioRaioXTest` (medição opt-in), roteiro etapa 5 |
@@ -38,6 +38,8 @@ Requisito → decisão → componente/tática → como se verifica. Ao concluir 
 | RNF07 | Agenda disponível no horário da clínica | ADR 0011 | **Parcial:** a auditoria virou serviço próprio; se ele cair, a clínica continua operando (timeouts curtos, gravação assíncrona, 503 só na consulta da trilha). O monólito ainda é processo único, e o H2 em memória perde dados ao reiniciar | `AuditoriaRemotaIntegracaoTest.servicoComFalha`, `TrilhaRemotaTest`; execução real com o serviço derrubado (ADR 0011) |
 | RNF09 | Serviços se comunicam com autenticação e contrato estável | ADR 0011 | REST + JSON, `X-Api-Key` vinda de variável de ambiente; serviço não sobe sem chave | `RegistroApiTest`, `ChaveDeApiFilterTest` (em `servico-auditoria/`), `TrilhaRemotaTest` |
 | RNF08 | Recepção opera com poucos cliques | — | agendar a partir da própria grade | roteiro, etapa 3 |
+| RNF10 | Código reaproveitável entre sistemas, com versão | ADR 0012 | componente `validador-cpf` 1.0.0 publicado em `repositorio-maven/`; versionamento semântico | `CpfTest`; `NovoClienteTest` em `exemplos/cadastro-minimo` |
+| RNF11 | Casos de uso testáveis sem banco nem Spring | ADR 0002 | injeção por construtor; dublês em memória das portas; `Clock` injetado | `AgendaServiceTest`, `ProntuarioServiceTest` (comparação de tempo em `arquitetura.md`) |
 
 As lacunas estão registradas de propósito: uma matriz honesta mostra também o que ainda não é atendido.
 

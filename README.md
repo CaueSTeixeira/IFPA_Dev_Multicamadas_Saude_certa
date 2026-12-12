@@ -2,7 +2,7 @@
 
 Sistema de gestão de clínica usado como estudo de caso da disciplina **Desenvolvimento de Aplicações Multicamadas** (IFPA, 2026.2, turma da noite).
 
-É uma aplicação completa e pequena: API REST em Java/Spring Boot, banco relacional e interface web. Ela funciona, mas está **incompleta de propósito**: as missões E3-1 (remarcação), E3-2 (prescrição) e E3-3 (relatórios) estão implementadas nesta versão; as demais permanecem pendentes.
+É uma aplicação completa e pequena: API REST em Java/Spring Boot, banco relacional e interface web, mais um Serviço de Auditoria separado e um componente reutilizável. Todas as missões da E3 (E3-1 a E3-6) e do Projeto Final (PF-1 a PF-3) estão implementadas nesta versão.
 
 > Todas as pessoas, CPFs e registros clínicos dos dados de demonstração são fictícios. O projeto é material de aula e não deve ser usado com dados reais.
 
@@ -17,16 +17,17 @@ Sistema de gestão de clínica usado como estudo de caso da disciplina **Desenvo
 
 ## Por onde começar
 
-1. **[ROTEIRO.md](ROTEIRO.md)** — como rodar no seu computador e o que explorar, passo a passo.
-2. **[docs/arquitetura.md](docs/arquitetura.md)** — o mapa do sistema (C4, camadas, módulos).
-3. **[MISSOES.md](MISSOES.md)** — enunciado original das missões.
-4. **[docs/e3/entrega-e3-1-e3-2.md](docs/e3/entrega-e3-1-e3-2.md)** — escopo das três missões, divergências com E1/E2 e validação desta contribuição.
+1. **[docs/documentacao-final.md](docs/documentacao-final.md)** — documentação consolidada do Projeto Final: o que foi entregue, onde cada item do enunciado está, divergências com E1/E2 e lacunas.
+2. **[ROTEIRO.md](ROTEIRO.md)** — como rodar no seu computador e o que explorar, passo a passo.
+3. **[docs/arquitetura.md](docs/arquitetura.md)** — o mapa do sistema (C4, camadas, módulos).
+4. **[MISSOES.md](MISSOES.md)** — enunciado original das missões.
+5. **[docs/e3/entrega-e3-1-e3-2.md](docs/e3/entrega-e3-1-e3-2.md)** — registro da entrega das missões E3-1 a E3-3.
 
 ## Entregas e documentação
 
-A E1 e a E2 já entregues são registros históricos no repositório do grupo (arquivos `docs/visao.md`, `docs/requisitos.md`, PDFs originais e diagramas de E2). A arquitetura, ADRs e matriz de rastreabilidade vigentes a partir da E3 são as versões únicas em `docs/`, baseadas no projeto do professor. Consulte a tag da E2 para a versão anterior desses documentos. Os diagramas vigentes estão em Mermaid em `docs/arquitetura.md`.
+A E1 e a E2 já entregues são registros históricos no repositório do grupo (arquivos `docs/visao.md`, `docs/requisitos.md`, PDFs originais e diagramas de E2); o que mudou desde então está na seção 5 de `docs/documentacao-final.md`. A arquitetura, ADRs e matriz de rastreabilidade vigentes a partir da E3 são as versões únicas em `docs/`, baseadas no projeto do professor. Consulte a tag da E2 para a versão anterior desses documentos. Os diagramas vigentes estão em Mermaid em `docs/arquitetura.md`.
 
-E3-1, E3-2 e E3-3: implementadas e validadas em GitHub Codespaces (suíte Maven aprovada e testes manuais sem erros, conforme confirmação do integrante responsável em 08/12/2026). Benchmark comparativo da E3-3 aprovado: ver [ADR 0009](docs/adr/0009-relatorios-agregacao.md). Registro da validação: [validacao-local.txt](docs/e3/validacao-local.txt). Demais missões E3 e PF: fora do escopo desta contribuição.
+E3-1, E3-2 e E3-3: implementadas e validadas em GitHub Codespaces (suíte Maven aprovada e testes manuais sem erros, conforme confirmação do integrante responsável em 08/12/2026). Benchmark comparativo da E3-3 aprovado: ver [ADR 0009](docs/adr/0009-relatorios-agregacao.md). Registro da validação: [validacao-local.txt](docs/e3/validacao-local.txt).
 
 **PF-2 (auditoria assíncrona):** implementada. A trilha de auditoria é gravada em outra thread, fora do caminho da requisição, com 3 tentativas e log de falhas. Decisão, medição com o Raio-X e riscos em [ADR 0010](docs/adr/0010-auditoria-assincrona.md). O modo síncrono antigo continua disponível com `saudecerta.auditoria.modo=sincrona`.
 
