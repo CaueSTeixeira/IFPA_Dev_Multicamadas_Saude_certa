@@ -102,6 +102,7 @@ Java 17+, Spring Boot 3.5 (Web, Data JPA, Validation, Security com JWT, AOP), H2
 | Casos de uso testados sem banco, com dublês das portas | `AgendaServiceTest`, `ProntuarioServiceTest` |
 | Concorrência e bloqueio pessimista | `TravaPessimista`, `ConflitoConcorrenteTest`, ADR 0013 |
 | Decisões e tradeoffs | `docs/adr/` |
+| Documentação final em PDF (gerada dos `.md`: `node docs/pdf/gerar-pdf.mjs`) | `docs/SaudeCerta-Documentacao-Final.pdf` |
 | Rastreabilidade requisito → decisão → componente → teste | `docs/rastreabilidade.md` |
 | Arquitetura verificada por teste | `ArquiteturaTest` (ArchUnit) |
 | Base para serviços e reutilização (Projeto Final) | pacotes `api` de cada módulo; missões PF |
