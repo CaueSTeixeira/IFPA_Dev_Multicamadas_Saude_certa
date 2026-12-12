@@ -11,7 +11,7 @@ Requisito → decisão → componente/tática → como se verifica. Ao concluir 
 | RF03 | Manter pacientes (CPF válido e único) | `PacienteController`, `PacienteService`, `Cpf` | `CpfTest`; roteiro, etapa 2 |
 | RF04 | Manter profissionais e especialidades | `ProfissionalController`, `ProfissionalService` | roteiro, etapa 6 |
 | RF05 | Ver a agenda do dia por profissional | `AgendaController`, `AgendaService` | roteiro, etapa 3 |
-| RF06 | Agendar consulta sem conflito de horário | `Consulta.agendar`, `Consulta.conflitaCom`, `AgendaService.agendar` | `ConsultaTest`; `FluxoDaClinicaTest.agendaEDetectaConflito` |
+| RF06 | Agendar consulta sem conflito de horário, inclusive com pedidos simultâneos (E3-5, ADR 0013) | `Consulta.agendar`, `Consulta.conflitaCom`, `AgendaService.agendar`, `TravaDaAgenda` / `TravaPessimista` | `ConsultaTest`; `AgendaServiceTest`; `FluxoDaClinicaTest.agendaEDetectaConflito`; `ConflitoSemTravaTest` (o problema); `ConflitoConcorrenteTest` (a correção) |
 | RF07 | Confirmar a chegada do paciente | `Consulta.confirmarChegada` | `ConsultaTest.cicloDeVida` |
 | RF08 | Cancelar consulta com motivo | `Consulta.cancelar` | `ConsultaTest.regrasDeCancelamento` |
 | RF09 | Resumo do dia | `PainelService` | roteiro, etapa 1 |
@@ -20,7 +20,7 @@ Requisito → decisão → componente/tática → como se verifica. Ao concluir 
 | RF12 | Finalizar atendimento, que passa a ser imutável | `Atendimento.finalizar` | `AtendimentoTest.finalizadoEhImutavel` |
 | RF13 | Consultar o histórico clínico do paciente | `ProntuarioService.doPaciente` | `FluxoDaClinicaTest.prontuarioRestritoAProfissionais` |
 | RF14 | Consultar a trilha de auditoria | `AuditoriaController`, `AuditoriaService` | `FluxoDaClinicaTest.leituraDeProntuarioEhAuditada` |
-| RF15 | Remarcar consulta | `Consulta.remarcar`, `AgendaService.remarcar`, `AgendaController`, tela Agenda | `RemarcacaoTest`; `FluxoDaClinicaTest.remarcacaoConflitosAuditoriaEHorarioLiberado` |
+| RF15 | Remarcar consulta | `Consulta.remarcar`, `AgendaService.remarcar` (com `TravaDaAgenda`), `AgendaController`, tela Agenda | `RemarcacaoTest`; `FluxoDaClinicaTest.remarcacaoConflitosAuditoriaEHorarioLiberado` |
 | RF16 | Prescrever medicamentos | `Prescricao`, `ProntuarioService.prescrever`, `PrescricaoRepositorioJpa`, tela Atendimento e histórico | `PrescricaoTest`, `AtendimentoTest`, `FluxoDaClinicaTest.prescricaoPersistidaComAutorizacaoAlergiaHistoricoEAuditoria` |
 | RF17 | Relatórios de consultas | `PainelController`, `PainelService`, `PeriodoRelatorio`, `RelatorioConsultas`, `AgendaFachada.contarNoPeriodo`, `ConsultaRepositorioJpa`, tela Relatórios; ADR 0009 | `RelatorioConsultasTest`, `RelatorioConsultasIntegracaoTest`, `RelatorioRaioXTest` (medição opt-in), roteiro etapa 5 |
 | RF18 | Portal do paciente | missão E3-4 | — |

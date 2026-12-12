@@ -34,6 +34,8 @@ E3-1, E3-2 e E3-3: implementadas e validadas em GitHub Codespaces (suíte Maven 
 
 **PF-3 (componente reutilizável):** implementada. A validação de CPF virou o componente versionado [`componentes/validador-cpf`](componentes/validador-cpf/README.md) (`br.edu.ifpa.componentes:validador-cpf:1.0.0`), publicado em `repositorio-maven/` dentro do projeto. O SaúdeCerta e o exemplo [`exemplos/cadastro-minimo`](exemplos/cadastro-minimo/README.md) dependem dele. Decisão em [ADR 0012](docs/adr/0012-componente-validador-cpf.md).
 
+**E3-5 (conflito sob concorrência):** implementada. A agenda do profissional e a do paciente são travadas no banco (`SELECT ... FOR UPDATE`) antes da verificação de conflito. `ConflitoSemTravaTest` mostra o problema com duas threads e `ConflitoConcorrenteTest` mostra a correção. Comparação de soluções em [ADR 0013](docs/adr/0013-conflito-de-horario-concorrente.md).
+
 **E3-6 (casos de uso sem banco):** implementada. `AgendaServiceTest` e `ProntuarioServiceTest` usam dublês em memória das portas e um `Clock` fixo, sem subir o Spring. A comparação de tempo com o `FluxoDaClinicaTest` está em [arquitetura.md](docs/arquitetura.md#hexagonal-módulos-agenda-e-prontuario).
 
 ## Rodar em uma linha
@@ -95,6 +97,7 @@ Java 17+, Spring Boot 3.5 (Web, Data JPA, Validation, Security com JWT, AOP), H2
 | Arquitetura baseada em serviços (serviço extraído, REST entre serviços) | `servico-auditoria/`, `auditoria.cliente.TrilhaRemota`, ADR 0011 |
 | Componente reutilizável, versionado e usado por dois projetos | `componentes/validador-cpf`, `exemplos/cadastro-minimo`, ADR 0012 |
 | Casos de uso testados sem banco, com dublês das portas | `AgendaServiceTest`, `ProntuarioServiceTest` |
+| Concorrência e bloqueio pessimista | `TravaPessimista`, `ConflitoConcorrenteTest`, ADR 0013 |
 | Decisões e tradeoffs | `docs/adr/` |
 | Rastreabilidade requisito → decisão → componente → teste | `docs/rastreabilidade.md` |
 | Arquitetura verificada por teste | `ArquiteturaTest` (ArchUnit) |

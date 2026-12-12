@@ -3,6 +3,7 @@ package br.edu.ifpa.saudecerta.compartilhado.erro;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -27,6 +28,13 @@ public class TratadorDeErros {
     @ExceptionHandler(ConflitoException.class)
     public ProblemDetail conflito(ConflitoException e) {
         return problema(HttpStatus.CONFLICT, "Conflito", e.getMessage());
+    }
+
+    /** A trava da agenda (ADR 0013) esperou demais: outra pessoa esta marcando na mesma agenda. */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public ProblemDetail agendaOcupada(PessimisticLockingFailureException e) {
+        return problema(HttpStatus.CONFLICT, "Conflito",
+                "Outra pessoa está alterando esta agenda agora. Confira os horários e tente de novo.");
     }
 
     @ExceptionHandler(RegraDeNegocioException.class)

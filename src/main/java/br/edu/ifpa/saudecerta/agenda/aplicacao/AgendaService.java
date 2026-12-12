@@ -40,13 +40,15 @@ public class AgendaService implements AgendaFachada {
     private final CadastroFachada cadastro;
     private final Auditoria auditoria;
     private final Clock relogio;
+    private final TravaDaAgenda trava;
 
     public AgendaService(ConsultaRepositorio consultas, CadastroFachada cadastro, Auditoria auditoria,
-            Clock relogio) {
+            Clock relogio, TravaDaAgenda trava) {
         this.consultas = consultas;
         this.cadastro = cadastro;
         this.auditoria = auditoria;
         this.relogio = relogio;
+        this.trava = trava;
     }
 
     public ConsultaInfo agendar(NovaConsulta pedido, UsuarioLogado quem) {
@@ -60,8 +62,9 @@ public class AgendaService implements AgendaFachada {
                 LocalDateTime.now(relogio));
 
         LocalDate dia = nova.getInicio().toLocalDate();
-        // Limitacao conhecida (missao E3-5): duas requisicoes simultaneas podem passar
-        // juntas por esta verificacao. Como voce garantiria a regra no banco?
+        // E3-5 / ADR 0013: sem a trava, duas requisicoes simultaneas passariam juntas pela
+        // verificacao abaixo. Com ela, a segunda espera o commit da primeira e ve a consulta gravada.
+        trava.travar(profissional.id(), paciente.id());
         if (consultas.doProfissionalNoDia(profissional.id(), dia).stream().anyMatch(nova::conflitaCom)) {
             throw new ConflitoException(profissional.nome() + " já tem consulta nesse horário.");
         }
@@ -97,6 +100,7 @@ public class AgendaService implements AgendaFachada {
                 .orElseThrow(() -> new RegraDeNegocioException("Paciente não encontrado ou inativo."));
         cadastro.profissional(consulta.getProfissionalId()).filter(ProfissionalResumo::ativo)
                 .orElseThrow(() -> new RegraDeNegocioException("Profissional não encontrado ou inativo."));
+        trava.travar(consulta.getProfissionalId(), consulta.getPacienteId());
         LocalDateTime anterior = consulta.getInicio();
         consulta.remarcar(novoInicio, LocalDateTime.now(relogio));
         LocalDate data = novoInicio.toLocalDate();

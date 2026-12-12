@@ -8,6 +8,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,8 +44,11 @@ class AgendaServiceTest {
             .comPaciente(3, "Inativa", null, false)
             .comProfissional(10, "Dra. Ana", "Clínica Geral", true)
             .comProfissional(20, "Dr. Rafael", "Cardiologia", true);
+    /** Em memoria nao ha concorrencia: a trava so anota quem foi travado (a de verdade e testada no banco). */
+    private final List<String> travas = new ArrayList<>();
     private final AgendaService agenda = new AgendaService(consultas, cadastro, auditoria,
-            Clock.fixed(AGORA.atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault()));
+            Clock.fixed(AGORA.atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault()),
+            (profissional, paciente) -> travas.add(profissional + "/" + paciente));
 
     private ConsultaInfo agendar(long paciente, long profissional, LocalDateTime inicio) {
         return agenda.agendar(new NovaConsulta(paciente, profissional, inicio, null), RECEPCAO);
@@ -58,6 +63,7 @@ class AgendaServiceTest {
         assertThat(criada.status()).isEqualTo("AGENDADA");
         assertThat(criada.paciente()).isEqualTo("Joana");
         assertThat(criada.profissional()).isEqualTo("Dra. Ana");
+        assertThat(travas).as("agenda do profissional e do paciente travadas (ADR 0013)").containsExactly("10/1");
         assertThat(auditoria.acoes()).containsExactly("CONSULTA_AGENDADA");
     }
 
