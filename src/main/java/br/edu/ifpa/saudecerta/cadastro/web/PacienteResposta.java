@@ -2,7 +2,7 @@ package br.edu.ifpa.saudecerta.cadastro.web;
 
 import java.time.LocalDate;
 
-import br.edu.ifpa.saudecerta.cadastro.modelo.Cpf;
+import br.edu.ifpa.componentes.cpf.Cpf;
 import br.edu.ifpa.saudecerta.cadastro.modelo.Paciente;
 
 /** DTO de saida: a entidade JPA nao atravessa a fronteira da API. */

@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.edu.ifpa.saudecerta.auditoria.api.Auditoria;
 import br.edu.ifpa.saudecerta.auditoria.api.EventoDeAuditoria;
-import br.edu.ifpa.saudecerta.cadastro.modelo.Cpf;
+import br.edu.ifpa.componentes.cpf.Cpf;
 import br.edu.ifpa.saudecerta.cadastro.modelo.Paciente;
 import br.edu.ifpa.saudecerta.cadastro.persistencia.PacienteRepository;
 import br.edu.ifpa.saudecerta.compartilhado.erro.ConflitoException;
