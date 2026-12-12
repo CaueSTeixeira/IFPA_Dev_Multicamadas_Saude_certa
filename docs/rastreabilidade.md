@@ -30,12 +30,13 @@ Requisito → decisão → componente/tática → como se verifica. Ao concluir 
 | ID | Requisito | Decisão | Componente / tática | Verificação |
 |---|---|---|---|---|
 | RNF01 | Dados de saúde só para quem precisa (LGPD) | ADR 0004 | RBAC por rota, responsável no domínio; ADMIN, RECEPCAO e PACIENTE não leem prontuário | `prontuarioRestritoAProfissionais` |
-| RNF02 | Todo acesso ao prontuário é auditável, sem atrasar a resposta | ADR 0010 (substitui a 0003) | `Auditoria.registrar` em leitura e escrita; evento assíncrono (`AuditoriaAssincrona`, `OuvinteDeAuditoria`), transação própria, 3 tentativas e log de falhas | `leituraDeProntuarioEhAuditada`, `AuditoriaAssincronaTest`, `OuvinteDeAuditoriaTest`, `AuditoriaSincronaTest`; medição `Auditoria*RaioXTest` (opt-in) |
+| RNF02 | Todo acesso ao prontuário é auditável, sem atrasar a resposta | ADR 0010 (substitui a 0003), ADR 0011 | `Auditoria.registrar` em leitura e escrita; evento assíncrono (`AuditoriaAssincrona`, `OuvinteDeAuditoria`), transação própria, 3 tentativas e log de falhas | `leituraDeProntuarioEhAuditada`, `AuditoriaAssincronaTest`, `OuvinteDeAuditoriaTest`, `AuditoriaSincronaTest`; medição `Auditoria*RaioXTest` (opt-in) |
 | RNF03 | Senhas nunca em claro | ADR 0005 | hash BCrypt; token assinado | revisão de `Usuario` e `SecurityConfig` |
 | RNF04 | Novos módulos sem impacto no núcleo | ADR 0001 | módulos com pacote `api`; sem ciclos | `ArquiteturaTest` (regras de módulo) |
 | RNF05 | Regras de negócio testáveis sem infraestrutura | ADR 0002 | domínio puro; portas e adaptadores | `ArquiteturaTest.dominio_nao_conhece_framework...`; testes de domínio |
 | RNF06 | Busca de paciente e abertura de prontuário em menos de 2 s | — | consultas simples; junção de nomes em lote (`AgendaService.detalhar`) | Raio-X (medição manual). **Lacuna:** não há teste automatizado de desempenho |
-| RNF07 | Agenda disponível no horário da clínica | — | **Lacuna:** processo único, banco em memória | discutir em aula; relacionar com PF-1 |
+| RNF07 | Agenda disponível no horário da clínica | ADR 0011 | **Parcial:** a auditoria virou serviço próprio; se ele cair, a clínica continua operando (timeouts curtos, gravação assíncrona, 503 só na consulta da trilha). O monólito ainda é processo único, e o H2 em memória perde dados ao reiniciar | `AuditoriaRemotaIntegracaoTest.servicoComFalha`, `TrilhaRemotaTest`; execução real com o serviço derrubado (ADR 0011) |
+| RNF09 | Serviços se comunicam com autenticação e contrato estável | ADR 0011 | REST + JSON, `X-Api-Key` vinda de variável de ambiente; serviço não sobe sem chave | `RegistroApiTest`, `ChaveDeApiFilterTest` (em `servico-auditoria/`), `TrilhaRemotaTest` |
 | RNF08 | Recepção opera com poucos cliques | — | agendar a partir da própria grade | roteiro, etapa 3 |
 
 As lacunas estão registradas de propósito: uma matriz honesta mostra também o que ainda não é atendido.

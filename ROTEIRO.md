@@ -371,6 +371,14 @@ Leia `docs/raio-x.md`. Depois:
 
 Leia as ADRs em `docs/adr/`. Para cada uma, escreva em uma frase: qual era a alternativa e o que foi sacrificado ao escolher.
 
+### C7. Dois serviços (PF-1)
+
+1. Suba o Serviço de Auditoria e o monólito com o perfil `servicos`, seguindo a seção "Rodar com o serviço de auditoria" do README.
+2. Entre como `ana`, abra um prontuário. Entre como `admin` e abra "Auditoria". No Raio-X da consulta, localize `TrilhaRemota`.
+3. Pare o Serviço de Auditoria (Ctrl+C no terminal dele). Volte como `ana` e abra outro prontuário. Depois, como `admin`, abra "Auditoria" de novo. Olhe o terminal do monólito.
+
+**Responda:** o que aconteceu com a leitura da `ana` e com a tela de auditoria? Onde foi parar o registro da leitura feita com o serviço fora do ar? Que mudança a ADR 0011 sugere para ele não se perder?
+
 ---
 
 ## O que entregar deste roteiro
