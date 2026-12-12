@@ -1,6 +1,7 @@
 package br.edu.ifpa.saudecerta;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Map;
 
@@ -47,6 +49,25 @@ class FluxoDaClinicaTest {
         return "Bearer " + json.readTree(corpo).get("token").asText();
     }
 
+    /** Trilha de auditoria de um paciente, lida pela API com o perfil de administrador. */
+    private String auditoriaDoPaciente(int pacienteId, String tokenAdmin) throws Exception {
+        return mvc.perform(get("/api/auditoria").param("pacienteId", String.valueOf(pacienteId))
+                .header("Authorization", tokenAdmin))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+    }
+
+    /**
+     * A auditoria e assincrona (ADR 0010): o registro e gravado em outra thread,
+     * logo depois da resposta. Por isso o teste ESPERA (no maximo 5 s) em vez de
+     * conferir imediatamente.
+     */
+    private void esperarNaAuditoria(int pacienteId, String... trechos) throws Exception {
+        String admin = entrar("admin");
+        await().atMost(Duration.ofSeconds(5))
+                .untilAsserted(() -> assertThat(auditoriaDoPaciente(pacienteId, admin)).contains(trechos));
+    }
+
     /** Um dia util daqui a alguns dias, longe dos dados de demonstracao. */
     private static LocalDate diaUtilFuturo() {
         LocalDate dia = LocalDate.now().plusDays(5);
@@ -84,19 +105,17 @@ class FluxoDaClinicaTest {
         mvc.perform(get("/api/pacientes/2/prontuario").header("Authorization", entrar("rafael")))
                 .andExpect(status().isOk());
 
-        String corpo = mvc.perform(get("/api/auditoria").param("pacienteId", "2")
-                .header("Authorization", entrar("admin")))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-
-        boolean registrado = false;
-        for (JsonNode registro : json.readTree(corpo)) {
-            if ("PRONTUARIO_LIDO".equals(registro.get("acao").asText())
-                    && "rafael".equals(registro.get("usuario").asText())) {
-                registrado = true;
+        String admin = entrar("admin");
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+            boolean registrado = false;
+            for (JsonNode registro : json.readTree(auditoriaDoPaciente(2, admin))) {
+                if ("PRONTUARIO_LIDO".equals(registro.get("acao").asText())
+                        && "rafael".equals(registro.get("usuario").asText())) {
+                    registrado = true;
+                }
             }
-        }
-        assertThat(registrado).as("leitura do prontuario registrada na auditoria").isTrue();
+            assertThat(registrado).as("leitura do prontuario registrada na auditoria").isTrue();
+        });
     }
 
     @Test
@@ -158,9 +177,7 @@ class FluxoDaClinicaTest {
                 .param("pacienteId", "6").param("data", dia.toString()).header("Authorization", token))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(livres).contains("10:00").doesNotContain("11:00", "12:00", "13:00");
-        String auditoria = mvc.perform(get("/api/auditoria").param("pacienteId", "6").header("Authorization", entrar("admin")))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(auditoria).contains("CONSULTA_REMARCADA", dia + "T10:00", dia + "T13:00");
+        esperarNaAuditoria(6, "CONSULTA_REMARCADA", dia + "T10:00", dia + "T13:00");
     }
 
     private Long criarConsulta(String token, int paciente, int profissional, String inicio) throws Exception {
@@ -212,8 +229,6 @@ class FluxoDaClinicaTest {
         mvc.perform(post("/api/atendimentos/{id}/finalizacao", id).header("Authorization", ana)).andExpect(status().isOk());
         mvc.perform(post(caminho).header("Authorization", ana).contentType(MediaType.APPLICATION_JSON).content(permitido))
                 .andExpect(status().isUnprocessableEntity());
-        String auditoria = mvc.perform(get("/api/auditoria").param("pacienteId", "1").header("Authorization", entrar("admin")))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(auditoria).contains("PRESCRICAO_EMITIDA", "PRESCRICAO_LIDA", "PRESCRICAO_NEGADA");
+        esperarNaAuditoria(1, "PRESCRICAO_EMITIDA", "PRESCRICAO_LIDA", "PRESCRICAO_NEGADA");
     }
 }
