@@ -9,7 +9,7 @@ flowchart LR
     rec([Recepcionista]) --> sis
     pro([Profissional de saúde]) --> sis
     adm([Administrador]) --> sis
-    pac([Paciente]) -.->|portal: missão E3-4| sis
+    pac([Paciente]) -->|vê e cancela as próprias consultas| sis
     sis[[SaúdeCerta<br/>agenda, atendimento, prontuário, prescrições e relatórios]]
 ```
 

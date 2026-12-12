@@ -34,6 +34,8 @@ E3-1, E3-2 e E3-3: implementadas e validadas em GitHub Codespaces (suíte Maven 
 
 **PF-3 (componente reutilizável):** implementada. A validação de CPF virou o componente versionado [`componentes/validador-cpf`](componentes/validador-cpf/README.md) (`br.edu.ifpa.componentes:validador-cpf:1.0.0`), publicado em `repositorio-maven/` dentro do projeto. O SaúdeCerta e o exemplo [`exemplos/cadastro-minimo`](exemplos/cadastro-minimo/README.md) dependem dele. Decisão em [ADR 0012](docs/adr/0012-componente-validador-cpf.md).
 
+**E3-4 (portal do paciente):** implementada. O paciente vê as próprias consultas (futuras e passadas) e cancela uma futura com motivo, em "Minhas consultas". O `pacienteId` vem só do token: consulta de outro paciente responde 404, e o portal não traz dado clínico. Prova em `PortalDoPacienteTest`.
+
 **E3-5 (conflito sob concorrência):** implementada. A agenda do profissional e a do paciente são travadas no banco (`SELECT ... FOR UPDATE`) antes da verificação de conflito. `ConflitoSemTravaTest` mostra o problema com duas threads e `ConflitoConcorrenteTest` mostra a correção. Comparação de soluções em [ADR 0013](docs/adr/0013-conflito-de-horario-concorrente.md).
 
 **E3-6 (casos de uso sem banco):** implementada. `AgendaServiceTest` e `ProntuarioServiceTest` usam dublês em memória das portas e um `Clock` fixo, sem subir o Spring. A comparação de tempo com o `FluxoDaClinicaTest` está em [arquitetura.md](docs/arquitetura.md#hexagonal-módulos-agenda-e-prontuario).
@@ -76,7 +78,7 @@ Testes: `mvn test` na raiz (monólito, sem precisar do serviço) e `mvn test` em
 | `recepcao` | Recepção | agenda, pacientes |
 | `ana`, `rafael` | Profissional de saúde | atendimentos do dia, prontuário |
 | `admin` | Administração | profissionais, auditoria e relatórios (sem acesso ao prontuário) |
-| `joana` | Paciente | portal de consultas pendente (E3-4) |
+| `joana` | Paciente | as próprias consultas (portal), com cancelamento das futuras |
 
 Senha de todos: `saude123`.
 

@@ -31,6 +31,8 @@ public interface ConsultaJpaRepository extends JpaRepository<ConsultaJpa, Long> 
     List<ConsultaJpa> findByProfissionalIdAndInicioBetweenOrderByInicio(Long profissionalId, LocalDateTime de,
             LocalDateTime ate);
 
+    List<ConsultaJpa> findByPacienteIdOrderByInicioDesc(Long pacienteId);
+
     List<ConsultaJpa> findByPacienteIdAndInicioBetweenOrderByInicio(Long pacienteId, LocalDateTime de,
             LocalDateTime ate);
 }

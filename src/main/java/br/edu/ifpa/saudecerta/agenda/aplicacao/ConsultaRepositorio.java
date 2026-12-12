@@ -25,4 +25,7 @@ public interface ConsultaRepositorio {
     List<Consulta> doProfissionalNoDia(Long profissionalId, LocalDate data);
 
     List<Consulta> doPacienteNoDia(Long pacienteId, LocalDate data);
+
+    /** Todas as consultas do paciente, da mais recente para a mais antiga (portal do paciente, E3-4). */
+    List<Consulta> doPaciente(Long pacienteId);
 }
