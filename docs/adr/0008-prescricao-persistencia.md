@@ -2,7 +2,7 @@
 
 - **Situação:** aceita nesta implementação E3-2
 - **Data:** 2026-12-04
-- **Autores:** equipe SaúdeCerta (preencher nomes antes do commit)
+- **Autores:** equipe SaúdeCerta
 
 ## Contexto
 RF16 do projeto-base (missão E3-2): prescrição tem itens e vínculo a atendimento aberto, sem edição ou exclusão posterior. O professor deixou o agregado no módulo `prontuario`.
