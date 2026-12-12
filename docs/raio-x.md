@@ -14,6 +14,7 @@ Os rastros ficam só em memória (os 60 mais recentes).
 
 - Uma leitura simples (`GET /api/pacientes`) desce Apresentação → Aplicação → Persistência.
 - Uma operação de negócio (`POST /api/consultas`) visita vários módulos: agenda, cadastro, auditoria.
+- Na auditoria aparece só `AuditoriaAssincrona.registrar` (publica o evento). A gravação da trilha roda depois, em outra thread, e por isso não entra no rastro da requisição (ADR 0010). No modo `saudecerta.auditoria.modo=sincrona` ela volta a aparecer, com a ida ao banco.
 - Uma requisição recusada por permissão (403) não mostra nenhum passo: ela foi barrada pelos filtros de segurança antes de chegar ao controller.
 - O domínio (`Consulta`, `Atendimento`) nunca aparece. Por quê?
 

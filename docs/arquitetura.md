@@ -92,13 +92,37 @@ A remarcação usa o mesmo agregado `Consulta` e o adaptador de persistência ex
 
 O painel de relatórios usa `AgendaFachada.contarNoPeriodo` e `CadastroFachada.profissionais`. A agenda agrega por profissional e situação com JPQL `GROUP BY`, através de sua porta de saída. O domínio do painel valida o período e consolida os totais por situação, profissional e especialidade. Não há tabela de relatórios nem acesso direto à persistência da agenda pelo painel (ADR 0009, escolha confirmada por benchmark em H2).
 
+### Incremento PF-2: auditoria assíncrona
+
+Os módulos continuam chamando a porta `Auditoria`. A implementação padrão (`AuditoriaAssincrona`) só publica um evento interno, `AuditoriaSolicitada`, e a requisição segue. O `OuvinteDeAuditoria` (`@Async`) grava o registro em uma thread própria, com fila limitada, 3 tentativas e log de falhas (ADR 0010).
+
+```mermaid
+sequenceDiagram
+    participant R as Requisição (ex.: ProntuarioService)
+    participant A as AuditoriaAssincrona
+    participant F as Fila "auditoria-"
+    participant O as OuvinteDeAuditoria
+    participant B as AuditoriaService + banco
+    R->>A: registrar(evento)
+    A->>F: publica AuditoriaSolicitada (evento + instante)
+    A-->>R: retorna na hora
+    Note over R: a resposta HTTP não espera a gravação
+    F->>O: entrega o evento (outra thread)
+    O->>B: gravar (até 3 tentativas)
+    alt falhou 3 vezes
+        O->>O: log saudecerta.auditoria.nao-gravada
+    end
+```
+
+O modo antigo continua disponível com `saudecerta.auditoria.modo=sincrona` (`AuditoriaSincrona`), para comparar no Raio-X.
+
 ## 5. Transversais
 
 | Preocupação | Solução | Onde |
 |---|---|---|
 | Autenticação | token JWT assinado (HS256), sem sessão no servidor | `seguranca`, ADR 0005 |
 | Autorização | perfis (RBAC) por rota + regra de "profissional responsável" no domínio | `SecurityConfig`, `Atendimento`, ADR 0004 |
-| Auditoria | registro síncrono em transação própria | `auditoria`, ADR 0003 |
+| Auditoria | evento publicado na requisição e gravado de forma assíncrona (`@Async`), em transação própria; modo síncrono por configuração | `auditoria`, ADR 0010 (substitui a 0003) |
 | Erros | Problem Details (RFC 9457) em um único ponto | `TratadorDeErros` |
 | Tempo | `Clock` injetado | `RelogioConfig` |
 | Observação das camadas | AOP + filtro HTTP | `compartilhado.raiox`, `docs/raio-x.md` |

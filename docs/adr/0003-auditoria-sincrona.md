@@ -1,6 +1,6 @@
 # ADR 0003 — Auditoria síncrona, no mesmo banco, em transação própria
 
-- **Situação:** aceita (candidata a substituição na missão PF-2)
+- **Situação:** substituída pela [ADR 0010](0010-auditoria-assincrona.md) (o modo síncrono continua disponível com `saudecerta.auditoria.modo=sincrona`)
 - **Data:** 2026-11-10
 
 ## Contexto
