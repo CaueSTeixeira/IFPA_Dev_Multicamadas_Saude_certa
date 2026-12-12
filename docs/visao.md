@@ -1,6 +1,6 @@
 # SaúdeCerta — Sistema de Gestão de Clínica
 
-> **Registro histórico da E1.** Este texto é mantido como foi entregue. O sistema final segue o projeto-base do professor, e as diferenças (React, perfil MEDICO, 24 h, adendo, exames, convênio etc.) estão explicadas na seção 5 de [documentacao-final.md](documentacao-final.md). Requisitos vigentes e testes: [rastreabilidade.md](rastreabilidade.md).
+> **Registro histórico da E1.** Este texto é mantido como foi entregue. O sistema final segue o projeto-base do professor, e as diferenças (React, perfil MEDICO, 24 h, adendo, exames, convênio etc.) estão explicadas na seção 7 de [arquitetura.md](arquitetura.md). Requisitos vigentes e testes: [rastreabilidade.md](rastreabilidade.md).
 
 ## Entrega 1: Visão do produto
 
