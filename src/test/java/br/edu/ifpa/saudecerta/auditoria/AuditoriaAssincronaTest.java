@@ -19,7 +19,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import br.edu.ifpa.saudecerta.auditoria.api.Auditoria;
 import br.edu.ifpa.saudecerta.auditoria.api.EventoDeAuditoria;
 import br.edu.ifpa.saudecerta.auditoria.aplicacao.AuditoriaAssincrona;
-import br.edu.ifpa.saudecerta.auditoria.aplicacao.AuditoriaService;
+import br.edu.ifpa.saudecerta.auditoria.aplicacao.TrilhaDeAuditoria;
 import br.edu.ifpa.saudecerta.auditoria.persistencia.RegistroDeAuditoriaRepository;
 
 /**
@@ -38,7 +38,7 @@ class AuditoriaAssincronaTest {
     private RegistroDeAuditoriaRepository registros;
 
     @MockitoSpyBean
-    private AuditoriaService gravador;
+    private TrilhaDeAuditoria gravador;
 
     @Test
     @DisplayName("o modo padrao e o assincrono")

@@ -39,6 +39,11 @@ public class TratadorDeErros {
         return problema(HttpStatus.FORBIDDEN, "Acesso negado", e.getMessage());
     }
 
+    @ExceptionHandler(ServicoIndisponivelException.class)
+    public ProblemDetail servicoIndisponivel(ServicoIndisponivelException e) {
+        return problema(HttpStatus.SERVICE_UNAVAILABLE, "Serviço indisponível", e.getMessage());
+    }
+
     @ExceptionHandler(MissaoPendenteException.class)
     public ProblemDetail missao(MissaoPendenteException e) {
         ProblemDetail p = problema(HttpStatus.NOT_IMPLEMENTED, "Missão pendente", e.getMessage());
